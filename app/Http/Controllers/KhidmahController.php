@@ -27,22 +27,23 @@ class KhidmahController extends Controller
         $petugas = Kepalakamar::query()
             ->select('kepalakamars.*')
             ->join('asramas', 'asramas.id', '=', 'kepalakamars.asrama_id')
-            ->where('asramas.wilayah', 'Pusat')
+            ->join('daerahs', 'daerahs.id', '=', 'asramas.daerah_id')
+            ->where('daerahs.wilayah', 'Pusat')
             ->whereIn('kepalakamars.jabatan', ['Kepala Kamar', 'Wakil Kamar'])
 
             // 🔥 ABS paling akhir
             ->orderByRaw("
                 CASE 
-                    WHEN asramas.kode LIKE 'ABS%' THEN 1
+                    WHEN daerahs.kode_daerah IN ('ABS', 'ASB') THEN 1
                     ELSE 0
                 END
             ")
 
-            // Urut huruf kode (A, B, C)
-            ->orderByRaw("REGEXP_REPLACE(asramas.kode, '[0-9]', '') ASC")
+            // Urut kode daerah (A, B, C)
+            ->orderBy('daerahs.kode_daerah')
 
-            // Urut angka (1,2,10)
-            ->orderByRaw("CAST(REGEXP_REPLACE(asramas.kode, '[^0-9]', '') AS UNSIGNED) ASC")
+            // Urut nomor asrama (1,2,10)
+            ->orderBy('asramas.no_urut')
 
             ->orderBy('kepalakamars.nama')
             ->with('asrama')
@@ -160,23 +161,25 @@ class KhidmahController extends Controller
          * Ambil ASRAMA PUSAT (urut A1, A2, B1, dst)
          */
         $asramas = \App\Models\Asrama::query()
-            ->where('wilayah', 'Pusat')
+            ->join('daerahs', 'daerahs.id', '=', 'asramas.daerah_id')
+            ->where('daerahs.wilayah', 'Pusat')
 
             // 1️⃣ ABS selalu paling akhir
             ->orderByRaw("
                 CASE 
-                    WHEN kode LIKE 'ABS%' THEN 1
+                    WHEN daerahs.kode_daerah IN ('ABS', 'ASB') THEN 1
                     ELSE 0
                 END
             ")
 
-            // 2️⃣ Urut huruf (A, B, C, ...)
-            ->orderByRaw("REGEXP_REPLACE(kode, '[0-9]', '') ASC")
+            // 2️⃣ Urut kode daerah (A, B, C, ...)
+            ->orderBy('daerahs.kode_daerah')
 
-            // 3️⃣ Urut angka (1,2,10)
-            ->orderByRaw("CAST(REGEXP_REPLACE(kode, '[^0-9]', '') AS UNSIGNED) ASC")
+            // 3️⃣ Urut nomor asrama (1,2,10)
+            ->orderBy('asramas.no_urut')
 
-            ->pluck('kode')
+            ->selectRaw("CONCAT(daerahs.kode_daerah, '.', asramas.no_urut) as kode_asrama")
+            ->pluck('kode_asrama')
             ->values();
 
 
@@ -239,23 +242,24 @@ class KhidmahController extends Controller
         // ===============================
         $petugas = Kepalakamar::query()
             ->join('asramas', 'asramas.id', '=', 'kepalakamars.asrama_id')
-            ->where('asramas.wilayah', 'Pusat')
+            ->join('daerahs', 'daerahs.id', '=', 'asramas.daerah_id')
+            ->where('daerahs.wilayah', 'Pusat')
             ->whereIn('kepalakamars.jabatan', ['Kepala Kamar', 'Wakil Kamar'])
 
             ->select(
                 'kepalakamars.*',
-                'asramas.kode as kode_asrama' // ⬅️ AMAN, STRING
+                \Illuminate\Support\Facades\DB::raw("CONCAT(daerahs.kode_daerah, '.', asramas.no_urut) as kode_asrama")
             )
 
             // ABS selalu terakhir
             ->orderByRaw("
                 CASE 
-                    WHEN asramas.kode LIKE 'ABS%' THEN 1
+                    WHEN daerahs.kode_daerah IN ('ABS', 'ASB') THEN 1
                     ELSE 0
                 END
             ")
-            ->orderByRaw("REGEXP_REPLACE(asramas.kode, '[0-9]', '') ASC")
-            ->orderByRaw("CAST(REGEXP_REPLACE(asramas.kode, '[^0-9]', '') AS UNSIGNED) ASC")
+            ->orderBy('daerahs.kode_daerah')
+            ->orderBy('asramas.no_urut')
             ->orderBy('kepalakamars.nama')
             ->get();
 

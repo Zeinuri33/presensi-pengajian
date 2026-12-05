@@ -2,22 +2,28 @@
 <html>
 <head>
     <style>
-        body { font-family: Arial, sans-serif; font-size: 12px; }
+        @page { margin: 18pt 22pt 16pt 22pt; }
+        body { font-family: Arial, sans-serif; font-size: 9.5pt; line-height: 1.15; margin: 0; }
         h2, h3 { text-align: center; margin: 0; }
+        h2 { font-size: 13pt; }
+        h3 { font-size: 10pt; }
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
+            margin-top: 6pt;
         }
         th, td {
             border: 1px solid #000;
-            padding: 6px;
+            padding: 5pt 3pt;
             text-align: center;
         }
         th { background: #f2f2f2; }
+        .ttd {
+            page-break-inside: avoid;
+        }
         .ttd td {
             border: none; /* hapus border di bagian ttd */
-            padding: 5px;
+            padding: 0;
         }
     </style>
 </head>
@@ -66,10 +72,13 @@
             </small>
         </td>
         <td style="width: 50%; vertical-align: top; text-align: left; padding-left: 50px;">
-            Sukorejo, {{ now()->translatedFormat('d F Y') }}<br><br>
+            Sukorejo, {{ now()->translatedFormat('d F Y') }}<br>
             Kasubag. Asrama,<br>
-            <img src="{{ public_path('assets/media/ibrahimy/ttd.png') }}" alt="Tanda Tangan" width="110"><br>
-            <b>Mun'em, M.Pd.I</b>
+            <br>
+            <br>
+            <br>
+            <br>
+            <b>Iyus Ramdhani, S.Pd.I</b>
         </td>
     </tr>
 </table>

@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Absen;
 use App\Models\Asrama;
+use App\Models\Daerah;
 use App\Models\Harilibur;
 use App\Models\Izin;
+use App\Models\Kegiatan;
 use App\Models\Kepalakamar;
+use App\Models\Kunjungan;
 use App\Models\Pembinaan;
 use App\Models\Semester;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -18,54 +21,194 @@ class AbsenController extends Controller
 {
     public function beranda()
     {
+        Carbon::setLocale('id');
+
+        $daftarLibur = Harilibur::query()
+            ->get()
+            ->map(fn ($libur) => [
+                'mulai' => Carbon::parse($libur->mulai)->startOfDay(),
+                'sampai' => Carbon::parse($libur->sampai)->endOfDay(),
+            ]);
+
+        $sekarang = Carbon::now();
+        $totalPetugas = Kepalakamar::query()
+            ->whereIn('jabatan', ['Kepala Kamar', 'Wakil Kamar'])
+            ->count();
+
+        $absenPerBulan = Absen::query()
+            ->whereBetween('tanggal', [
+                $sekarang->copy()->subMonths(11)->startOfMonth(),
+                $sekarang->copy()->endOfMonth(),
+            ])
+            ->selectRaw('YEAR(tanggal) as tahun, MONTH(tanggal) as bulan, COUNT(*) as total')
+            ->groupBy('tahun', 'bulan')
+            ->get()
+            ->keyBy(fn ($item) => $item->tahun . '-' . $item->bulan);
+
         $persentase = [];
 
-        // Loop 3 bulan terakhir (0 = bulan ini, 1 = bulan lalu, dst.)
         for ($i = 11; $i >= 0; $i--) {
-            $bulan = Carbon::now()->subMonths($i)->month;
-            $tahun = Carbon::now()->subMonths($i)->year;
+            $periode = $sekarang->copy()->subMonths($i);
+            $bulan = $periode->month;
+            $tahun = $periode->year;
 
-            $startOfMonth = Carbon::createFromDate($tahun, $bulan, 1)->startOfMonth();
-            $endOfMonth = Carbon::createFromDate($tahun, $bulan, 1)->endOfMonth();
+            $awalBulan = Carbon::createFromDate($tahun, $bulan, 1)->startOfMonth();
+            $akhirBulan = $awalBulan->copy()->endOfMonth();
 
-            $tanggalAktif = collect();
-            $current = $startOfMonth->copy();
+            $batasAkhir = ($tahun === $sekarang->year && $bulan === $sekarang->month)
+                ? $sekarang->copy()->startOfDay()
+                : $akhirBulan;
 
-            while ($current <= $endOfMonth) {
-                // Hari biasa kecuali Selasa (2) dan Jumat (5)
-                if (!in_array($current->dayOfWeek, [2, 5])) {
-                    $isLibur = Harilibur::whereDate('mulai', '<=', $current)
-                        ->whereDate('sampai', '>=', $current)
-                        ->exists();
+            $jumlahHariAktif = 0;
+            $current = $awalBulan->copy();
 
-                    if (!$isLibur) {
-                        $tanggalAktif->push($current->toDateString());
-                    }
+            while ($current->lte($batasAkhir)) {
+                $isHariLibur = in_array($current->dayOfWeek, [Carbon::TUESDAY, Carbon::FRIDAY], true)
+                    || $daftarLibur->contains(fn ($libur) => $current->gte($libur['mulai']) && $current->lte($libur['sampai']));
+
+                if (!$isHariLibur) {
+                    $jumlahHariAktif++;
                 }
+
                 $current->addDay();
             }
 
-            $jumlahHariAktif = $tanggalAktif->count();
-            $jumlahKepala = Kepalakamar::count();
-
-            // Jumlah absensi valid di bulan tersebut
-            $jumlahAbsen = Absen::whereYear('tanggal', $tahun)
-                ->whereMonth('tanggal', $bulan)
-                ->count();
-
-            $maksimalHadir = $jumlahKepala * $jumlahHariAktif;
-
+            $jumlahAbsen = (int) ($absenPerBulan[$tahun . '-' . $bulan]->total ?? 0);
+            $maksimalHadir = $totalPetugas * $jumlahHariAktif;
             $persentaseHadir = $maksimalHadir > 0
                 ? round(($jumlahAbsen / $maksimalHadir) * 100, 2)
                 : 0;
 
             $persentase[] = [
-                'bulan' => Carbon::createFromDate($tahun, $bulan, 1)->translatedFormat('M Y'),
-                'persen' => $persentaseHadir
+                'bulan' => $awalBulan->translatedFormat('M Y'),
+                'persen' => $persentaseHadir,
+                'hadir' => $jumlahAbsen,
+                'target' => $maksimalHadir,
+                'hari_aktif' => $jumlahHariAktif,
             ];
         }
 
-        return view('beranda', compact('persentase'));
+        $ringkasanBulanIni = $persentase[array_key_last($persentase)];
+
+        $totalAsrama = Asrama::count();
+        $asramaPusat = Asrama::query()
+            ->whereHas('daerah', fn ($query) => $query->where('wilayah', 'Pusat'))
+            ->count();
+        $asramaCabang = $totalAsrama - $asramaPusat;
+
+        $totalDaerah = Daerah::count();
+        $daerahPusat = Daerah::where('wilayah', 'Pusat')->count();
+        $daerahCabang = Daerah::where('wilayah', 'Cabang')->count();
+
+        $totalKepala = Kepalakamar::where('jabatan', 'Kepala Kamar')->count();
+        $totalWakil = Kepalakamar::where('jabatan', 'Wakil Kamar')->count();
+
+        $asramaTanpaKepala = Asrama::query()
+            ->whereDoesntHave('kepalakamar', fn ($query) => $query->where('jabatan', 'Kepala Kamar'))
+            ->count();
+        $asramaTanpaWakil = Asrama::query()
+            ->whereDoesntHave('kepalakamar', fn ($query) => $query->where('jabatan', 'Wakil Kamar'))
+            ->count();
+
+        $mulaiAktivitas = $sekarang->copy()->subMonths(5)->startOfMonth();
+        $akhirAktivitas = $sekarang->copy()->endOfMonth();
+
+        $hitungAktivitas = function (string $model, string $kolom) use ($mulaiAktivitas, $akhirAktivitas) {
+            return $model::query()
+                ->whereBetween($kolom, [$mulaiAktivitas, $akhirAktivitas])
+                ->selectRaw("YEAR($kolom) as tahun, MONTH($kolom) as bulan, COUNT(*) as total")
+                ->groupBy('tahun', 'bulan')
+                ->get()
+                ->keyBy(fn ($item) => $item->tahun . '-' . $item->bulan);
+        };
+
+        $izinPerBulan = $hitungAktivitas(Izin::class, 'tanggal');
+        $pembinaanPerBulan = $hitungAktivitas(Pembinaan::class, 'tanggal');
+        $kunjunganPerBulan = $hitungAktivitas(Kunjungan::class, 'created_at');
+        $kegiatanPerBulan = $hitungAktivitas(Kegiatan::class, 'tanggal');
+
+        $aktivitasBulanan = [];
+
+        for ($i = 5; $i >= 0; $i--) {
+            $periode = $sekarang->copy()->subMonths($i);
+            $key = $periode->year . '-' . $periode->month;
+
+            $aktivitasBulanan[] = [
+                'bulan' => $periode->translatedFormat('M Y'),
+                'izin' => (int) ($izinPerBulan[$key]->total ?? 0),
+                'pembinaan' => (int) ($pembinaanPerBulan[$key]->total ?? 0),
+                'kunjungan' => (int) ($kunjunganPerBulan[$key]->total ?? 0),
+                'kegiatan' => (int) ($kegiatanPerBulan[$key]->total ?? 0),
+            ];
+        }
+
+        $aktivitasBulanIni = $aktivitasBulanan[array_key_last($aktivitasBulanan)];
+
+        $kegiatanBulanIni = Kegiatan::query()
+            ->whereYear('tanggal', $sekarang->year)
+            ->whereMonth('tanggal', $sekarang->month)
+            ->count();
+
+        $semesterAktif = Semester::query()
+            ->whereDate('dari_tgl', '<=', $sekarang)
+            ->whereDate('sampai_tgl', '>=', $sekarang)
+            ->orderByDesc('dari_tgl')
+            ->first();
+
+        $semesterTerakhir = Semester::query()->orderByDesc('dari_tgl')->first();
+
+        $topDaerah = Daerah::query()
+            ->withCount('asramas')
+            ->orderByDesc('asramas_count')
+            ->ordered()
+            ->take(5)
+            ->get();
+
+        $kunjunganPerTujuan = Kunjungan::query()
+            ->select('tujuan')
+            ->selectRaw('COUNT(*) as total')
+            ->groupBy('tujuan')
+            ->orderByDesc('total')
+            ->get()
+            ->map(fn ($item) => [
+                'label' => Kunjungan::labelTujuan($item->tujuan),
+                'total' => (int) $item->total,
+            ]);
+
+        $kegiatanTerbaru = Kegiatan::query()
+            ->orderByDesc('tanggal')
+            ->take(5)
+            ->get();
+
+        $kunjunganTerbaru = Kunjungan::query()
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('beranda', compact(
+            'persentase',
+            'ringkasanBulanIni',
+            'totalAsrama',
+            'asramaPusat',
+            'asramaCabang',
+            'totalDaerah',
+            'daerahPusat',
+            'daerahCabang',
+            'totalKepala',
+            'totalWakil',
+            'totalPetugas',
+            'asramaTanpaKepala',
+            'asramaTanpaWakil',
+            'aktivitasBulanan',
+            'aktivitasBulanIni',
+            'kegiatanBulanIni',
+            'semesterAktif',
+            'semesterTerakhir',
+            'topDaerah',
+            'kunjunganPerTujuan',
+            'kegiatanTerbaru',
+            'kunjunganTerbaru'
+        ));
     }
 
 
@@ -85,7 +228,7 @@ class AbsenController extends Controller
     public function kepala(Request $request)
     {
         $tanggal = $request->input('tanggal') ?? now()->toDateString();
-        $daerahList = Asrama::select('daerah')->distinct()->pluck('daerah');
+        $daerahList = Daerah::ordered()->pluck('nama_daerah')->unique()->values();
 
         $kepalakamar = Absen::with('kepalakamar')
             ->whereDate('tanggal', $tanggal)
@@ -99,7 +242,7 @@ class AbsenController extends Controller
     public function wakil(Request $request)
     {
         $tanggal = $request->input('tanggal') ?? now()->toDateString();
-        $daerahList = Asrama::select('daerah')->distinct()->pluck('daerah');
+        $daerahList = Daerah::ordered()->pluck('nama_daerah')->unique()->values();
 
         $wakilkamar = Absen::with('kepalakamar')
             ->whereDate('tanggal', $tanggal)
@@ -327,12 +470,12 @@ class AbsenController extends Controller
 
         // filter daerah
         if ($request->filled('daerah')) {
-            $query->whereHas('asrama', function ($q) use ($request) {
-                $q->where('daerah', $request->daerah);
+            $query->whereHas('asrama.daerah', function ($q) use ($request) {
+                $q->where('nama_daerah', $request->daerah);
             });
         } else {
-            $query->whereHas('asrama', function ($q) use ($defaultDaerah) {
-                $q->whereIn('daerah', $defaultDaerah);
+            $query->whereHas('asrama.daerah', function ($q) use ($defaultDaerah) {
+                $q->whereIn('nama_daerah', $defaultDaerah);
             });
         }
 

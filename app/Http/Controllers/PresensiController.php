@@ -55,7 +55,7 @@ class PresensiController extends Controller
         // 🔒 Validasi lingkup kegiatan
         if ($kegiatan->lingkup === 'Pusat') {
 
-            if (!$kepalakamar || $kepalakamar->asrama->wilayah !== 'Pusat') {
+            if (!$kepalakamar || $kepalakamar->asrama?->daerah?->wilayah !== 'Pusat') {
                 return back()->with(
                     'error',
                     'Kegiatan ini hanya untuk Kepala/Wakil Kepala Kamar Asrama Pusat.'
@@ -64,7 +64,7 @@ class PresensiController extends Controller
 
         } elseif ($kegiatan->lingkup === 'Cabang') {
 
-            if (!$kepalakamar || $kepalakamar->asrama->wilayah !== 'Cabang') {
+            if (!$kepalakamar || $kepalakamar->asrama?->daerah?->wilayah !== 'Cabang') {
                 return back()->with(
                     'error',
                     'Kegiatan ini hanya untuk Kepala/Wakil Kepala Kamar Asrama Cabang.'

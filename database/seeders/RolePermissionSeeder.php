@@ -53,6 +53,9 @@ class RolePermissionSeeder extends Seeder
         Permission::create(['name' => 'absen-hapus']);
         Permission::create(['name' => 'absen-rekap']);
 
+        Permission::create(['name' => 'saran-lihat']);
+        Permission::create(['name' => 'saran-hapus']);
+
         // Buat role
         $admin = Role::create(['name' => 'admin']);
         $kasubag = Role::create(['name' => 'kasubag']);
@@ -98,6 +101,9 @@ class RolePermissionSeeder extends Seeder
             'hak akses-lihat',
             'hak akses-tambah',
             'hak akses-edit',
+
+            'saran-lihat',
+            'saran-hapus',
         ]);
 
         $kasubag->givePermissionTo([

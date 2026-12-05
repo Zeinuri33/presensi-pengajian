@@ -30,54 +30,13 @@
                     <!--begin::Input group-->
                     <div class="fv-row mb-7">
                         <!--begin::Label-->
-                        <label class="required fw-semibold fs-6 mb-2 ">Pilih Wilayah</label>
-                        <!--end::Label-->
-                        <!--begin::Input-->
-                        <select class="form-select" name="wilayah" data-control="select2" data-hide-search="true" data-placeholder="Pilih Wilayah" required>
-                            <option value="Pusat" {{ old('wilayah', $item->wilayah) == 'Pusat' ? 'selected' : '' }}>
-                                Pusat
-                            </option>
-                            <option value="Cabang" {{ old('wilayah', $item->wilayah) == 'Cabang' ? 'selected' : '' }}>
-                                Cabang
-                            </option>
-                        </select>
-
-                    </div>
-                    <!--end::Input group-->
-                    <!--begin::Input group-->
-                    <div class="fv-row mb-7">
-                        <!--begin::Label-->
                         <label class="required fw-semibold fs-6 mb-2 ">Pilih Daerah</label>
                         <!--end::Label-->
-                        @php
-                            $daerahOptions = [
-                                'Sunan Maulana Malik Ibrahim',
-                                'Sunan Ampel',
-                                'Sunan Bonang',
-                                'Sunan Giri',
-                                'Sunan Drajat',
-                                'Sunan Kalijogo',
-                                'Sunan Kudus',
-                                'Sunan Muria',
-                                'Sunan Gunung Jati(Unit I)',
-                                'Sunan Gunung Jati(Unit II Bawah)',
-                                'Sunan Gunung Jati(Unit II Atas)',
-                                "I'dadiyah", // ✅ ini sudah aman
-                                "Nurul Qoni'", 
-                                "Ma'hadul Qur'an",
-                                "Tahfidzul Qur'an",
-                                "Az-Zainiyah",
-                                "Abbasiyah Masjid",
-                                "Nurul Makkiyah",
-                                "Al-Khoiriyah",
-                                "Nurul Ihsan"
-                            ];
-                        @endphp
                         <!--begin::Input-->
-                        <select class="form-select" name="daerah" data-control="select2" data-hide-search="true" data-placeholder="Pilih Daerah">
-                            @foreach ($daerahOptions as $option)
-                                <option value="{{ $option }}" {{ old('daerah', $item->daerah ?? '') == $option ? 'selected' : '' }}>
-                                    {{ $option }}
+                        <select class="form-select" name="daerah_id" data-control="select2" data-hide-search="true" data-placeholder="Pilih Daerah" required>
+                            @foreach ($daerah as $d)
+                                <option value="{{ $d->id }}" {{ old('daerah_id', $item->daerah_id) == $d->id ? 'selected' : '' }}>
+                                    {{ $d->nama_daerah }} ({{ $d->wilayah }})
                                 </option>
                             @endforeach
                         </select>

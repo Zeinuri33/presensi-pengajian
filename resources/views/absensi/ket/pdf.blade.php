@@ -176,8 +176,10 @@
             <td style="width: 70%; vertical-align: top; text-align: left; padding-left: 50px;">
                 Sukorejo, {{ now()->translatedFormat('d F Y') }}<br>
                 Kasubag. Asrama,
-                <img src="{{ public_path('assets/media/ibrahimy/ttd.png') }}" alt="Tanda Tangan" width="110"><br>
-                <b style="font-weight: bold;">Mun'em, M.Pd.I</b>
+                <br>
+                <br>
+                <br>
+                <b style="font-weight: bold;">Iyus Ramdhani, S.Pd.I</b>
             </td>
 
 

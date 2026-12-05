@@ -45,79 +45,76 @@
         <div class="alert alert-success">Semua Kepala Kamar dan Wakil sudah absen atau izin.</div>
         @else
         <!--begin::Table-->
-        <table class="table align-middle table-striped fs-6 gy-4" id="kt_ecommerce_products_table">
-            <thead class="fw-bold fs-5 bg-warning">
-                <tr class="text-start text-white fw-bold fs-7 text-uppercase gs-0">
-                    <th class="min-w-200px rounded-start ps-4">Umana'</th>
-                    <th>Asrama</th>
-                    <th>Daerah</th>
-                    <th></th>
-                    <th></th>
-                    <th>Jabatan</th>
-                    <th>Pembinaan</th>
-                    <th class="text-end min-w-70px pe-4 rounded-end">Ket.</th>
-                </tr>
-            </thead>
-            <tbody class="fw-semibold text-gray-600">
-                @foreach ($tidakhadir as $item)
-                <tr>
-                    <td class="d-flex align-items-center ps-4">
-                        <!--begin:: Foto -->
-                        <div class="symbol symbol-50px overflow-hidden me-3">
-                            <div class="symbol-label">
-                                @if($item->foto == null )
-                                <img src="assets/media/avatars/blank.png" class="w-100" />
-                                @else
-                                <img src="{{ asset('/storage/kepalakamar/' . $item->foto) }}" alt="{{ $item->foto }}" class="w-100" />
-                                @endif
+        <div class="table-responsive">
+            <table class="table align-middle table-row-dashed table-hover fs-6 gy-5" id="kt_ecommerce_products_table">
+                <thead>
+                    <tr class="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
+                        <th class="min-w-220px ps-4 rounded-start">Umana'</th>
+                        <th class="min-w-150px">Asrama</th>
+                        <th class="min-w-160px">Daerah</th>
+                        <th class="min-w-130px">Jabatan</th>
+                        <th class="min-w-160px">Pembinaan</th>
+                        <th class="text-end min-w-110px pe-4 rounded-end">Ket.</th>
+                    </tr>
+                </thead>
+                <tbody class="fw-semibold text-gray-600">
+                    @foreach ($tidakhadir as $item)
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="symbol symbol-45px">
+                                    @if($item->foto)
+                                        <img src="{{ asset('/storage/kepalakamar/' . $item->foto) }}" alt="{{ $item->nama }}" />
+                                    @else
+                                        <span class="symbol-label bg-light-warning text-warning fw-bold">
+                                            {{ strtoupper(substr($item->nama ?? '?', 0, 1)) }}
+                                        </span>
+                                    @endif
+                                </div>
+                                <div>
+                                    <div class="text-gray-800 fw-bold mb-1">{{ $item->nama }}</div>
+                                    <div class="text-muted fs-8">NIS {{ $item->nis ?: '-' }}</div>
+                                </div>
                             </div>
-                        </div>
-                        <!--end::Foto-->
-                        <!--begin::User details-->
-                        <div class="d-flex flex-column">
-                            <div class="text-gray-800 mb-1">{{ $item->nama }}</div>
-                            <span>{{ $item->nis }}</span>
-                        </div>
-                        <!--begin::User details-->
-                    </td>
-                    <td>{{ $item->asrama->asrama }}
-                        <span class="badge badge-lg fs-7 badge-success">{{ $item->asrama->kode }}</span>
-                    </td>
-                    <td>
-                        <div class="badge badge py-3 px-4 fs-7 badge-light-info">{{ $item->asrama->daerah }}</div>
-                    </td>
-                    <td></td>
-                    <td></td>
-
-                    <td>
-                        @if ($item->jabatan == 'Kepala Kamar')
-                        <div class="badge badge py-3 px-4 fs-7 badge-light-success">{{ $item->jabatan }}</div>
-                        @else
-                        <div class="badge badge py-3 px-4 fs-7 badge-light-warning">{{ $item->jabatan }}</div>
-                        @endif
-                    </td>
-                    <td>
-                        @if($item->pembinaan->isNotEmpty())
-                            <span class="badge badge py-3 px-4 fs-7 badge-success">Selesai Pembinaan</span>
-                        @else
-                            <form action="{{ route('absensi.tandai_pembinaan', ['id' => $item->id]) }}" method="POST">
-                                @csrf
-                                <input type="hidden" name="tanggal" value="{{ $tanggal }}">
-                                <button type="submit" class="btn btn-sm btn-light-danger hover-scale">Belum Pembinaan</button>
-                            </form>
-                        @endif
-                    </td>
-                    <td class="text-end pe-4">
-                        @if($item->pembinaan->isNotEmpty())
-                        <a class="btn btn-sm btn-icon btn-primary"><i class="ki-outline ki-check-circle fs-2"></i></a>
-                        @else
-                        <a href="{{ route('panggilan.perhari', ['id' => $item->id, 'tanggal' => $tanggal]) }}" class="btn btn-sm btn-info hover-scale"><i class="ki-outline ki-document fs-3"></i>Panggilan</a>
-                        @endif
-                    </td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
+                        </td>
+                        <td>
+                            <div class="text-gray-800 fw-bold mb-1">{{ $item->asrama->kode }}</div>
+                            <div class="text-muted fs-8">{{ $item->asrama->asrama }}</div>
+                        </td>
+                        <td>
+                            <div class="text-gray-800 fw-semibold">{{ $item->asrama->daerah?->nama_daerah }}</div>
+                            <span class="badge badge-light-{{ $item->asrama->daerah?->wilayah === 'Pusat' ? 'primary' : 'info' }} fs-8 mt-1">
+                                {{ $item->asrama->daerah?->wilayah }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge badge-light-{{ $item->jabatan == 'Kepala Kamar' ? 'success' : 'warning' }} fs-8">
+                                {{ $item->jabatan }}
+                            </span>
+                        </td>
+                        <td>
+                            @if($item->pembinaan->isNotEmpty())
+                                <span class="badge badge-light-success fs-8">Selesai Pembinaan</span>
+                            @else
+                                <form action="{{ route('absensi.tandai_pembinaan', ['id' => $item->id]) }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="tanggal" value="{{ $tanggal }}">
+                                    <button type="submit" class="btn btn-sm btn-light-danger hover-scale">Belum Pembinaan</button>
+                                </form>
+                            @endif
+                        </td>
+                        <td class="text-end pe-4">
+                            @if($item->pembinaan->isNotEmpty())
+                                <span class="btn btn-sm btn-icon btn-light-success"><i class="ki-outline ki-check-circle fs-2"></i></span>
+                            @else
+                                <a href="{{ route('panggilan.perhari', ['id' => $item->id, 'tanggal' => $tanggal]) }}" class="btn btn-sm btn-light-info hover-scale"><i class="ki-outline ki-document fs-3"></i> Panggilan</a>
+                            @endif
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
         <!--end::Table-->
         @endif
     </div>
@@ -136,7 +133,7 @@
 <script src="assets/plugins/custom/datatables/datatables.bundle.js"></script>
 <!--end::Vendors Javascript-->
 <!--begin::Custom Javascript(used for this page only)-->
-<script src="assets/js/custom/apps/ecommerce/catalog/products.js"></script>
+@include('layout.table-init')
 <script src="assets/js/widgets.bundle.js"></script>
 <script src="assets/js/custom/widgets.js"></script>
 <!--end::Custom Javascript-->

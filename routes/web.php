@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\AbsenController;
 use App\Http\Controllers\Arsip\SuratkeluarController;
+use App\Http\Controllers\KunjunganController;
 use App\Http\Controllers\Arsip\SuratmasukController;
 use App\Http\Controllers\AsramaController;
+use App\Http\Controllers\DaerahController;
 use App\Http\Controllers\IzinController;
 use App\Http\Controllers\KegiatanController;
 use App\Http\Controllers\KepalaKamarController;
@@ -32,6 +34,10 @@ Route::post('/login', [LoginController::class, 'login']);
 // Logout
 Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::get('/ngaji', [AbsenController::class, 'absen']);
+
+// Halaman Kunjungan Wali Santri (tanpa login)
+Route::get('/kunjungan', [KunjunganController::class, 'index'])->name('kunjungan');
+Route::post('/kunjungan', [KunjunganController::class, 'store'])->name('kunjungan.store');
 
 
 // Halaman dashboard (hanya bisa diakses jika sudah login)
@@ -114,9 +120,19 @@ Route::middleware(['auth', PermissionMiddleware::class . ':hak akses-edit'])->gr
     Route::put('/hakakses={role}', [RoleController::class, 'perbarui'])->name('roles.update');
 });
 
+//Daerah
+Route::middleware(['auth', PermissionMiddleware::class . ':asrama-lihat'])->group(function () {
+    Route::resource('/daerah', DaerahController::class);
+});
+Route::middleware(['auth', PermissionMiddleware::class . ':asrama-hapus'])->group(function () {
+    Route::get('/daerah/{id}/hapus', [DaerahController::class, 'hapus']);
+});
+
 //Asrama
 Route::middleware(['auth', PermissionMiddleware::class . ':asrama-lihat'])->group(function () {
     Route::resource('/asrama' , AsramaController::class);
+    Route::get('/asrama-cetak', [AsramaController::class, 'cetakPDF'])->name('asrama.cetak');
+    Route::get('/asrama-excel', [AsramaController::class, 'exportExcel'])->name('asrama.excel');
 });
 Route::middleware(['auth', PermissionMiddleware::class . ':asrama-hapus'])->group(function () {
     Route::get('/asrama/{id}/hapus', [AsramaController::class, 'hapus']);
@@ -126,6 +142,7 @@ Route::middleware(['auth', PermissionMiddleware::class . ':asrama-hapus'])->grou
 Route::middleware(['auth', PermissionMiddleware::class . ':kepala kamar-lihat'])->group(function () {
     Route::resource('/kepalakamar', KepalaKamarController::class);
     Route::get('/kepalakamar-cetak', [KepalaKamarController::class, 'cetakKA'])->name('kepalakamar.cetak');
+    Route::get('/kepalakamar-excel', [KepalaKamarController::class, 'exportKA'])->name('kepalakamar.excel');
 });
 Route::middleware(['auth', PermissionMiddleware::class . ':kepala kamar-edit'])->group(function () {
     Route::get('/kepalawakilkamar={id}', [KepalaKamarController::class, 'edit']);
@@ -146,6 +163,7 @@ Route::middleware(['auth', PermissionMiddleware::class . ':kepala kamar-hapus'])
 Route::middleware(['auth', PermissionMiddleware::class . ':wakil kamar-lihat'])->group(function () {
     Route::get('/wakilkamar', [KepalaKamarController::class, 'wakil']);
     Route::get('/wakilkamar-cetak', [KepalaKamarController::class, 'cetakWK'])->name('wakilkamar.cetak');
+    Route::get('/wakilkamar-excel', [KepalaKamarController::class, 'exportWK'])->name('wakilkamar.excel');
 });
 Route::middleware(['auth', PermissionMiddleware::class . ':wakil kamar-hapus'])->group(function () {
     Route::get('/wakilkamar/{id}/hapus', [KepalaKamarController::class, 'hapus']);
@@ -214,6 +232,16 @@ Route::middleware(['auth', PermissionMiddleware::class . ':transaksi postel-liha
 
 Route::middleware(['auth', PermissionMiddleware::class . ':transaksi postel-hapus'])->group(function () {
     Route::get('/postel-transaksi/{id}/hapus', [TransaksiController::class, 'hapus']);
+});
+
+//Kunjungan Wali Santri (admin)
+Route::middleware(['auth', PermissionMiddleware::class . ':saran-lihat'])->group(function () {
+    Route::get('/daftar-kunjungan', [KunjunganController::class, 'admin'])->name('kunjungan.admin');
+    Route::get('/kunjungan-export-pdf', [KunjunganController::class, 'exportPdf'])->name('kunjungan.export.pdf');
+    Route::get('/kunjungan-export-excel', [KunjunganController::class, 'exportExcel'])->name('kunjungan.export.excel');
+});
+Route::middleware(['auth', PermissionMiddleware::class . ':saran-hapus'])->group(function () {
+    Route::get('/kunjungan/{id}/hapus', [KunjunganController::class, 'hapus']);
 });
 
 

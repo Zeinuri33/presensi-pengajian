@@ -132,8 +132,8 @@
                 Sukorejo, {{ now()->translatedFormat('d F Y') }}<br>
                 Mengetahui,<br>
                 Kasubag. Asrama,<br>
-                <img src="{{ public_path('assets/media/ibrahimy/ttd.png') }}" alt="Tanda Tangan" width="150"><br>
-                <b style="font-weight: bold;">Mun'em, M.Pd.I</b>
+                <br>
+                <b style="font-weight: bold;">Iyus Ramdhani, S.Pd.I</b>
             </td>
         </tr>
     </table>

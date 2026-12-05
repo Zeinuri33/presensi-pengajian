@@ -109,20 +109,20 @@
     <!--end::Card header-->
     <!--begin::Card body-->
     <div class="card-body pt-5">
-        <!--begin::Table-->
-        <table class="table align-middle table-striped fs-6 gy-4" id="kt_ecommerce_products_table">
-            <thead class="fw-bold fs-5 bg-primary">
-                <tr class="text-start text-white fw-bold fs-7 text-uppercase gs-0">
-                    <th class="min-w-200px rounded-start ps-4">Tanggal</th>
-                    <th>Pelanggan</th>
-                    <th>Jabatan</th>
-                    <th>Total</th>
-                    <th>Bayar</th>
-                    <th>Kembali</th>
-                    <th>Petugas</th>
-                    <th class="text-end rounded-end pe-4">Keterangan</th>
-                </tr>
-            </thead>
+        <div class="table-responsive">
+            <table class="table align-middle table-row-dashed table-hover fs-6 gy-5" id="kt_ecommerce_products_table">
+                <thead>
+                    <tr class="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
+                        <th class="min-w-160px ps-4 rounded-start">Tanggal</th>
+                        <th class="min-w-200px">Pelanggan</th>
+                        <th class="min-w-150px">Jabatan</th>
+                        <th class="min-w-110px">Total</th>
+                        <th class="min-w-110px">Bayar</th>
+                        <th class="min-w-110px">Kembali</th>
+                        <th class="min-w-120px">Petugas</th>
+                        <th class="text-end min-w-90px pe-4 rounded-end">Opsi</th>
+                    </tr>
+                </thead>
             <tbody class="fw-semibold text-gray-600">
                 @foreach ($transaksi as $item)
                 <tr>
@@ -188,8 +188,8 @@
                 @include('postel.transaksi.edit')
                 @endforeach
             </tbody>
-        </table>
-        <!--end::Table-->
+            </table>
+        </div>
     </div>
     <!--end::Card body-->
 </div>
@@ -206,7 +206,7 @@
 <script src="{{ asset('assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
 <!--end::Vendors Javascript-->
 <!--begin::Custom Javascript(used for this page only)-->
-<script src="{{ asset('assets/js/custom/apps/ecommerce/catalog/products.js') }}"></script>
+@include('layout.table-init')
 <script src="{{ asset('assets/js/widgets.bundle.js') }}"></script>
 <script src="{{ asset('assets/js/custom/widgets.js') }}"></script>
 

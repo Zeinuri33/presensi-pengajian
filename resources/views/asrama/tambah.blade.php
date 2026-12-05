@@ -29,26 +29,14 @@
                     <!--begin::Input group-->
                     <div class="fv-row mb-7">
                         <!--begin::Label-->
-                        <label class="required fw-semibold fs-6 mb-2 ">Pilih Wilayah</label>
-                        <!--end::Label-->
-                        <!--begin::Input-->
-                        <select class="form-select" name="wilayah" data-control="select2" data-hide-search="true" data-placeholder="Pilih Wilayah" required>
-                            <option value="Pusat">Pusat</option>
-                            <option value="Cabang">Cabang</option>
-                        </select>
-                    </div>
-                    <!--end::Input group-->
-                    <!--begin::Input group-->
-                    <div class="fv-row mb-7">
-                        <!--begin::Label-->
                         <label class="required fw-semibold fs-6 mb-2 ">Pilih Daerah</label>
                         <!--end::Label-->
                         <!--begin::Input-->
-                        <select class="form-select" name="daerah" data-control="select2" data-hide-search="true" data-placeholder="Pilih Daerah">
+                        <select class="form-select" name="daerah_id" data-control="select2" data-hide-search="true" data-placeholder="Pilih Daerah" required>
                             <option></option>
-                            @foreach ($daerah as $nama => $kode)
-                                <option value="{{ $nama }}">
-                                    {{ $nama }}
+                            @foreach ($daerah as $d)
+                                <option value="{{ $d->id }}">
+                                    {{ $d->nama_daerah }} ({{ $d->wilayah }})
                                 </option>
                             @endforeach
                         </select>

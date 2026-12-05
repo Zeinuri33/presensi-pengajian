@@ -53,97 +53,96 @@
     <!--end::Card header-->
     <!--begin::Card body-->
     <div class="card-body pt-5">
-        <!--begin::Table-->
-        <table class="table align-middle table-striped fs-6 gy-4" id="kt_ecommerce_products_table">
-            <thead class="fw-bold fs-5 bg-primary">
-                <tr class="text-start text-white fw-bold fs-7 text-uppercase gs-0">
-                    <th class="min-w-200px rounded-start ps-4">Kepala Kamar</th>
-                    <th>Asrama</th>
-                    <th>Daerah</th>
-                    <th>Jam Absen</th>
-                    <th></th>
-                    <th></th>
-                    <th></th>
-                    <th class="text-end min-w-70px pe-4 rounded-end">Opsi</th>
-                </tr>
-            </thead>
-            <tbody class="fw-semibold text-gray-600">
-                @if(Route::is('absen.kepala'))
-                @foreach ($kepalakamar as $item)
-                <tr>
-                    <td class="d-flex align-items-center">
-                        <!--begin:: Foto -->
-                        <div class="symbol symbol-50px overflow-hidden me-3">
-                            <div class="symbol-label">
-                                @if($item->foto == null )
-                                <img src="assets/media/avatars/blank.png" class="w-100" />
-                                @else
-                                <img src="{{ asset('/storage/kepalakamar/' . $item->kepalakamar->foto) }}" alt="{{ $item->kepalakamar->foto }}" class="w-100" />
-                                @endif
+        <div class="table-responsive">
+            <table class="table align-middle table-row-dashed table-hover fs-6 gy-5" id="kt_ecommerce_products_table">
+                <thead>
+                    <tr class="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
+                        <th class="min-w-220px ps-4 rounded-start">Petugas</th>
+                        <th class="min-w-150px">Asrama</th>
+                        <th class="min-w-160px">Daerah</th>
+                        <th class="min-w-110px">Jam Absen</th>
+                        <th class="text-end min-w-80px pe-4 rounded-end">Opsi</th>
+                    </tr>
+                </thead>
+                <tbody class="fw-semibold text-gray-600">
+                    @if(Route::is('absen.kepala'))
+                    @foreach ($kepalakamar as $item)
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="symbol symbol-45px">
+                                    @if($item->kepalakamar->foto)
+                                        <img src="{{ asset('/storage/kepalakamar/' . $item->kepalakamar->foto) }}" alt="{{ $item->kepalakamar->nama }}" />
+                                    @else
+                                        <span class="symbol-label bg-light-primary text-primary fw-bold">
+                                            {{ strtoupper(substr($item->kepalakamar->nama ?? '?', 0, 1)) }}
+                                        </span>
+                                    @endif
+                                </div>
+                                <div>
+                                    <div class="text-gray-800 fw-bold mb-1">{{ $item->kepalakamar->nama }}</div>
+                                    <div class="text-muted fs-8">NIS {{ $item->kepalakamar->nis ?: '-' }}</div>
+                                </div>
                             </div>
-                        </div>
-                        <!--end::Foto-->
-                        <!--begin::User details-->
-                        <div class="d-flex flex-column">
-                            <div class="text-gray-800 mb-1">{{ $item->kepalakamar->nama }}</div>
-                            <span>{{ $item->kepalakamar->nis }}</span>
-                        </div>
-                        <!--begin::User details-->
-                    </td>
-                    <td>{{ $item->kepalakamar->asrama->asrama }}
-                        <span class="badge badge-lg fs-7 badge-success">{{ $item->kepalakamar->asrama->kode }}</span>
-                    </td>
-                    <td><div class="badge badge py-3 px-4 fs-7 badge-light-primary">{{ $item->kepalakamar->asrama->daerah }}</div></td>
-                    <td><div class="badge badge py-3 px-4 fs-7 badge-light-success">{{ Carbon\Carbon::parse($item->jam)->format('H:i') }}</div></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td class="text-end pe-4">
-                        <a href="{{ route('absen.hapus', $item->id) }}" class="delete-absen btn btn-sm btn-icon btn-light-danger hover-scale"><i class="ki-outline ki-trash fs-1"></i></a>
-                    </td>
-                </tr>
-                @endforeach
-                @elseif(Route::is('absen.wakil'))
-                @foreach ($wakilkamar as $item)
-                <tr>
-                    <td class="d-flex align-items-center">
-                        <!--begin:: Foto -->
-                        <div class="symbol symbol-50px overflow-hidden me-3">
-                            <div class="symbol-label">
-                                @if($item->foto == null )
-                                <img src="assets/media/avatars/blank.png" class="w-100" />
-                                @else
-                                <img src="{{ asset('/storage/kepalakamar/' . $item->kepalakamar->foto) }}" alt="{{ $item->kepalakamar->foto }}" class="w-100" />
-                                @endif
+                        </td>
+                        <td>
+                            <div class="text-gray-800 fw-bold mb-1">{{ $item->kepalakamar->asrama->kode }}</div>
+                            <div class="text-muted fs-8">{{ $item->kepalakamar->asrama->asrama }}</div>
+                        </td>
+                        <td>
+                            <div class="text-gray-800 fw-semibold">{{ $item->kepalakamar->asrama->daerah?->nama_daerah }}</div>
+                            <span class="badge badge-light-{{ $item->kepalakamar->asrama->daerah?->wilayah === 'Pusat' ? 'primary' : 'info' }} fs-8 mt-1">
+                                {{ $item->kepalakamar->asrama->daerah?->wilayah }}
+                            </span>
+                        </td>
+                        <td><span class="badge badge-light-success fs-8"><i class="ki-outline ki-time fs-7 me-1"></i>{{ Carbon\Carbon::parse($item->jam)->format('H:i') }}</span></td>
+                        <td class="text-end pe-4">
+                            <a href="{{ route('absen.hapus', $item->id) }}" class="delete-absen btn btn-sm btn-icon btn-light-danger hover-scale"><i class="ki-outline ki-trash fs-1"></i></a>
+                        </td>
+                    </tr>
+                    @endforeach
+                    @elseif(Route::is('absen.wakil'))
+                    @foreach ($wakilkamar as $item)
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="symbol symbol-45px">
+                                    @if($item->kepalakamar->foto)
+                                        <img src="{{ asset('/storage/kepalakamar/' . $item->kepalakamar->foto) }}" alt="{{ $item->kepalakamar->nama }}" />
+                                    @else
+                                        <span class="symbol-label bg-light-info text-info fw-bold">
+                                            {{ strtoupper(substr($item->kepalakamar->nama ?? '?', 0, 1)) }}
+                                        </span>
+                                    @endif
+                                </div>
+                                <div>
+                                    <div class="text-gray-800 fw-bold mb-1">{{ $item->kepalakamar->nama }}</div>
+                                    <div class="text-muted fs-8">NIS {{ $item->kepalakamar->nis ?: '-' }}</div>
+                                </div>
                             </div>
-                        </div>
-                        <!--end::Foto-->
-                        <!--begin::User details-->
-                        <div class="d-flex flex-column">
-                            <div class="text-gray-800 mb-1">{{ $item->kepalakamar->nama }}</div>
-                            <span>{{ $item->kepalakamar->nis }}</span>
-                        </div>
-                        <!--begin::User details-->
-                    </td>
-                    <td>{{ $item->kepalakamar->asrama->asrama }}
-                        <span class="badge badge-lg fs-7 badge-success">{{ $item->kepalakamar->asrama->kode }}</span>
-                    </td>
-                    <td><div class="badge badge py-3 px-4 fs-7 badge-light-primary">{{ $item->kepalakamar->asrama->daerah }}</div></td>
-                    <td><div class="badge badge py-3 px-4 fs-7 badge-light-success">{{ Carbon\Carbon::parse($item->jam)->format('H:i') }}</div></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td class="text-end pe-4">
-                        @can('absen-hapus')
-                        <a href="{{ route('absen.hapus', $item->id) }}" class="delete-absen btn btn-sm btn-icon btn-light-danger hover-scale"><i class="ki-outline ki-trash fs-1"></i></a>
-                        @endcan
-                    </td>
-                </tr>
-                @endforeach
-                @endif
-            </tbody>
-        </table>
-        <!--end::Table-->
+                        </td>
+                        <td>
+                            <div class="text-gray-800 fw-bold mb-1">{{ $item->kepalakamar->asrama->kode }}</div>
+                            <div class="text-muted fs-8">{{ $item->kepalakamar->asrama->asrama }}</div>
+                        </td>
+                        <td>
+                            <div class="text-gray-800 fw-semibold">{{ $item->kepalakamar->asrama->daerah?->nama_daerah }}</div>
+                            <span class="badge badge-light-{{ $item->kepalakamar->asrama->daerah?->wilayah === 'Pusat' ? 'primary' : 'info' }} fs-8 mt-1">
+                                {{ $item->kepalakamar->asrama->daerah?->wilayah }}
+                            </span>
+                        </td>
+                        <td><span class="badge badge-light-success fs-8"><i class="ki-outline ki-time fs-7 me-1"></i>{{ Carbon\Carbon::parse($item->jam)->format('H:i') }}</span></td>
+                        <td class="text-end pe-4">
+                            @can('absen-hapus')
+                            <a href="{{ route('absen.hapus', $item->id) }}" class="delete-absen btn btn-sm btn-icon btn-light-danger hover-scale"><i class="ki-outline ki-trash fs-1"></i></a>
+                            @endcan
+                        </td>
+                    </tr>
+                    @endforeach
+                    @endif
+                </tbody>
+            </table>
+        </div>
     </div>
     <!--end::Card body-->
 </div>
@@ -160,7 +159,7 @@
 <script src="assets/plugins/custom/datatables/datatables.bundle.js"></script>
 <!--end::Vendors Javascript-->
 <!--begin::Custom Javascript(used for this page only)-->
-<script src="assets/js/custom/apps/ecommerce/catalog/products.js"></script>
+@include('layout.table-init')
 <script src="assets/js/widgets.bundle.js"></script>
 <script src="assets/js/custom/widgets.js"></script>
 <!--end::Custom Javascript-->

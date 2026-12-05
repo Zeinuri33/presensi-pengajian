@@ -231,70 +231,61 @@
     <!--end::Card header-->
     <!--begin::Card body-->
     <div class="card-body pt-5">
-        <!--begin::Table-->
-        <table class="table align-middle table-striped fs-6 gy-4" id="kt_ecommerce_products_table">
-            <thead class="fw-bold fs-5 bg-success">
-                <tr class="text-start text-white fw-bold fs-7 text-uppercase gs-0">
-                    <th class="min-w-200px rounded-start ps-4">Nama</th>
-                    <th>Jabatan</th>
-                    <th>Asrama</th>
-                    <th>Daerah</th>
-                    <th></th>
-                    <th></th>
-                    <th></th>
-                    <th class="text-end rounded-end pe-4">Keterangan</th>
-                </tr>
-            </thead>
-            <tbody class="fw-semibold text-gray-600">
-                @foreach ($semuaPeserta as $item)
-                <tr>
-                    <td class="d-flex align-items-center ps-4">
-                        <!--begin:: Foto -->
-                        <div class="symbol symbol-50px overflow-hidden me-3">
-                            <div class="symbol-label">
-                                @if($item['foto'] == null )
-                                <img src="{{ asset('assets/media/avatars/blank.png') }}" class="w-100" />
-                                @else
-                                <img src="{{ asset('/storage/kepalakamar/' . $item['foto']) }}" alt="{{ $item['nama'] }}" class="w-100" />
-                                @endif
+        <div class="table-responsive">
+            <table class="table align-middle table-row-dashed table-hover fs-6 gy-5" id="kt_ecommerce_products_table">
+                <thead>
+                    <tr class="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
+                        <th class="min-w-220px ps-4 rounded-start">Nama</th>
+                        <th class="min-w-140px">Jabatan</th>
+                        <th class="min-w-150px">Asrama</th>
+                        <th class="min-w-160px">Daerah</th>
+                        <th class="text-end min-w-110px pe-4 rounded-end">Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody class="fw-semibold text-gray-600">
+                    @foreach ($semuaPeserta as $item)
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="symbol symbol-45px">
+                                    @if ($item['foto'])
+                                        <img src="{{ asset('/storage/kepalakamar/' . $item['foto']) }}" alt="{{ $item['nama'] }}" />
+                                    @else
+                                        <span class="symbol-label bg-light-success text-success fw-bold">
+                                            {{ strtoupper(substr($item['nama'] ?? '?', 0, 1)) }}
+                                        </span>
+                                    @endif
+                                </div>
+                                <div>
+                                    <div class="text-gray-800 fw-bold mb-1">{{ $item['nama'] }}</div>
+                                    <div class="text-muted fs-8">NIS {{ $item['nis'] ?: '-' }}</div>
+                                </div>
                             </div>
-                        </div>
-                        <!--end::Foto-->
-                        <!--begin::User details-->
-                        <div class="d-flex flex-column">
-                            <div class="text-gray-800 mb-1">{{ $item['nama'] }}</div>
-                            <span>{{ $item['nis'] }}</span>
-                        </div>
-                        <!--begin::User details-->
-                    </td>
-                    <td>
-                        @if ($item['jabatan'] == 'Kepala Kamar')
-                        <div class="badge badge py-3 px-4 fs-7 badge-light-primary">Kepala Kamar</div>
-                        @elseif ($item['jabatan'] == 'Wakil Kamar')
-                        <div class="badge badge py-3 px-4 fs-7 badge-light-success">Wakil Kepala Kamar</div>
-                        @endif
-                    </td>
-                    <td>{{ $item['asrama'] }}
-                        <span class="badge badge-lg fs-7 badge-success">{{ $item['kode'] }}</span>
-                    </td>
-                    <td>
-                        <div class="badge badge py-3 px-4 fs-7 badge-light-primary">{{ $item['daerah'] }}</div>
-                    </td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td class="pe-4 text-end">
-                        @if ($item['status'] == 'Hadir')
-                            <div class="badge badge py-3 px-4 fs-7 badge-info">{{ $item['status'] }}</div>
-                        @elseif ($item['status'] == 'Tidak Hadir')
-                            <div class="badge badge py-3 px-4 fs-7 badge-danger">{{ $item['status'] }}</div>
-                        @endif
-                    </td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-        <!--end::Table-->
+                        </td>
+                        <td>
+                            @if ($item['jabatan'] == 'Kepala Kamar')
+                                <span class="badge badge-light-primary fs-8">Kepala Kamar</span>
+                            @elseif ($item['jabatan'] == 'Wakil Kamar')
+                                <span class="badge badge-light-info fs-8">Wakil Kepala Kamar</span>
+                            @endif
+                        </td>
+                        <td>
+                            <div class="text-gray-800 fw-bold mb-1">{{ $item['kode'] }}</div>
+                            <div class="text-muted fs-8">{{ $item['asrama'] }}</div>
+                        </td>
+                        <td><span class="badge badge-light-primary fs-8">{{ $item['daerah'] }}</span></td>
+                        <td class="text-end pe-4">
+                            @if ($item['status'] == 'Hadir')
+                                <span class="badge badge-light-success fs-8">{{ $item['status'] }}</span>
+                            @elseif ($item['status'] == 'Tidak Hadir')
+                                <span class="badge badge-light-danger fs-8">{{ $item['status'] }}</span>
+                            @endif
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     </div>
     <!--end::Card body-->
 </div>
@@ -311,7 +302,7 @@
 <script src="{{ asset('assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
 <!--end::Vendors Javascript-->
 <!--begin::Custom Javascript(used for this page only)-->
-<script src="{{ asset('assets/js/custom/apps/ecommerce/catalog/products.js') }}"></script>
+@include('layout.table-init')
 <script src="{{ asset('assets/js/widgets.bundle.js') }}"></script>
 <script src="{{ asset('assets/js/custom/widgets.js') }}"></script>
 

@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Asrama;
+use App\Models\Daerah;
 use Illuminate\Database\Seeder;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
 class AsramaSeeder extends Seeder
 {
@@ -13,17 +13,19 @@ class AsramaSeeder extends Seeder
      */
     public function run(): void
     {
-        //
+        $daerah = Daerah::firstOrCreate(
+            ['nama_daerah' => "I'dadiyah", 'wilayah' => 'Pusat'],
+            ['kode_daerah' => 'I']
+        );
+
         Asrama::create([
-            'asrama' => 'Asrama Idadiyah No.6',
-            'kode' => 'ID.6',
-            'daerah' => 'Idadiyah',
+            'no_urut' => 6,
+            'daerah_id' => $daerah->id,
         ]);
 
         Asrama::create([
-            'asrama' => 'Asrama Idadiyah No.12',
-            'kode' => 'ID.12',
-            'daerah' => 'Idadiyah',
+            'no_urut' => 12,
+            'daerah_id' => $daerah->id,
         ]);
     }
 }

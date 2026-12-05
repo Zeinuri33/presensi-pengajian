@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Kegiatan;
+use App\Models\Daerah;
 use App\Models\Presensi;
 use App\Models\Kepalakamar;
 use Illuminate\Http\Request;
@@ -34,11 +35,11 @@ class KegiatanController extends Controller
             // 🔒 FILTER LINGKUP KEGIATAN
             // =========================
             if ($item->lingkup === 'Pusat') {
-                $pesertaQuery->whereHas('asrama', function ($q) {
+                $pesertaQuery->whereHas('asrama.daerah', function ($q) {
                     $q->where('wilayah', 'Pusat');
                 });
             } elseif ($item->lingkup === 'Cabang') {
-                $pesertaQuery->whereHas('asrama', function ($q) {
+                $pesertaQuery->whereHas('asrama.daerah', function ($q) {
                     $q->where('wilayah', 'Cabang');
                 });
             }
@@ -119,11 +120,11 @@ class KegiatanController extends Controller
 
     // 🔒 FILTER LINGKUP KEGIATAN (DITAMBAHKAN)
     if ($kegiatan->lingkup === 'Pusat') {
-        $pesertaQuery->whereHas('asrama', function ($q) {
+        $pesertaQuery->whereHas('asrama.daerah', function ($q) {
             $q->where('wilayah', 'Pusat');
         });
     } elseif ($kegiatan->lingkup === 'Cabang') {
-        $pesertaQuery->whereHas('asrama', function ($q) {
+        $pesertaQuery->whereHas('asrama.daerah', function ($q) {
             $q->where('wilayah', 'Cabang');
         });
     }
@@ -131,8 +132,8 @@ class KegiatanController extends Controller
 
     // Filter daerah (opsional)
     if ($daerahFilter) {
-        $pesertaQuery->whereHas('asrama', function ($q) use ($daerahFilter) {
-            $q->where('daerah', $daerahFilter);
+        $pesertaQuery->whereHas('asrama.daerah', function ($q) use ($daerahFilter) {
+            $q->where('nama_daerah', $daerahFilter);
         });
     }
 
@@ -156,7 +157,7 @@ class KegiatanController extends Controller
             'jabatan' => $p->jabatan,
             'asrama' => $p->asrama->asrama,
             'kode' => $p->asrama->kode,
-            'daerah' => optional($p->asrama)->daerah ?? 'Tidak Diketahui',
+            'daerah' => $p->asrama?->daerah?->nama_daerah ?? 'Tidak Diketahui',
             'status' => in_array($p->nokartu, $presensiNis) ? 'Hadir' : 'Tidak Hadir',
         ];
     });
@@ -194,7 +195,7 @@ class KegiatanController extends Controller
         : 0;
 
     // Ambil daftar daerah (opsional untuk form filter)
-    $daerahList = \App\Models\Asrama::select('daerah')->distinct()->pluck('daerah');
+    $daerahList = Daerah::ordered()->pluck('nama_daerah')->unique()->values();
 
     return view('kegiatan.detail', compact(
         'kegiatan', 'semuaPeserta',
@@ -226,8 +227,8 @@ class KegiatanController extends Controller
         }
 
         // Filter berdasarkan daerah
-        $pesertaQuery->whereHas('asrama', function ($q) use ($daerahFilter) {
-            $q->where('daerah', $daerahFilter);
+        $pesertaQuery->whereHas('asrama.daerah', function ($q) use ($daerahFilter) {
+            $q->where('nama_daerah', $daerahFilter);
         });
 
         // Filter jabatan (jika kegiatan "Kepala dan Wakil")

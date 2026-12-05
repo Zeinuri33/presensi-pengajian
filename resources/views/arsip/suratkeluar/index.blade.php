@@ -31,67 +31,63 @@
     <!--end::Card header-->
     <!--begin::Card body-->
     <div class="card-body pt-5">
-        <!--begin::Table-->
-        <table class="table align-middle table-striped fs-6 gy-4" id="kt_ecommerce_products_table">
-            <thead class="fw-bold fs-5 bg-info">
-                <tr class="text-start text-white fw-bold fs-7 text-uppercase gs-0">
-                    <th class="min-w-200px rounded-start ps-4">No. Surat</th>
-                    <th>Perihal</th>
-                    <th>Tujuan</th>
-                    <th>Tanggal Surat Keluar</th>
-                    <th></th>
-                    <th>File</th>
-                    <th></th>
-                    <th class="text-end min-w-70px pe-4 rounded-end">Opsi</th>
-                </tr>
-            </thead>
-            <tbody class="fw-semibold text-gray-600">
-                @foreach ($keluar as $item)
-                <tr>
-                    <td class="ps-2">
-                        <div class="badge badge py-3 px-4 fs-7 badge-light-info">{{ $item->nomor }}</div>
-                    </td>
-                    <td>{{ $item->perihal }}</td>
-                    <td>{{ $item->tujuan }}</td>
-                    <td>{{ Carbon\Carbon::parse($item->tanggal)->translatedFormat('l, d F Y') }}</td>
-                    <td></td>
-                    <td>
-                        @if($item->file)
-                            <a href="{{ asset('storage/' . $item->file) }}" target="_blank">
-                                <img alt="" class="w-35px hover-scale" src="{{ asset('assets/media/svg/files/doc.svg') }}">
-                            </a>
-                        @endif
-                    </td>
-                    <td></td>
-                    <td class="text-end pe-2">
-                        <button class="btn btn-sm btn-light-info" data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end">Opsi
-                            <i class="ki-outline ki-down fs-5 ms-1"></i>
-                        </button>
-                        <!--begin::Menu-->
-                        <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-125px py-4" data-kt-menu="true">
-                            <!--begin::Menu item-->
-                            @can('surat keluar-edit')
-                            <div class="menu-item px-3">
-                                <a href="#" class="menu-link px-3" data-bs-toggle="modal" data-bs-target="#kt_modal_edit{{ $item->id }}">Edit</a>
+        <div class="table-responsive">
+            <table class="table align-middle table-row-dashed table-hover fs-6 gy-5" id="kt_ecommerce_products_table">
+                <thead>
+                    <tr class="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
+                        <th class="min-w-150px ps-4 rounded-start">No. Surat</th>
+                        <th class="min-w-220px">Perihal</th>
+                        <th class="min-w-160px">Tujuan</th>
+                        <th class="min-w-180px">Tanggal Surat Keluar</th>
+                        <th class="min-w-80px text-center">File</th>
+                        <th class="text-end min-w-90px pe-4 rounded-end">Opsi</th>
+                    </tr>
+                </thead>
+                <tbody class="fw-semibold text-gray-600">
+                    @foreach ($keluar as $item)
+                    <tr>
+                        <td class="ps-4"><span class="badge badge-light-info fs-8">{{ $item->nomor }}</span></td>
+                        <td><span class="text-gray-800 fw-semibold">{{ $item->perihal }}</span></td>
+                        <td>{{ $item->tujuan }}</td>
+                        <td><span class="badge badge-light-primary fs-8">{{ Carbon\Carbon::parse($item->tanggal)->translatedFormat('l, d F Y') }}</span></td>
+                        <td class="text-center">
+                            @if($item->file)
+                                <a href="{{ asset('storage/' . $item->file) }}" target="_blank">
+                                    <img alt="File surat" class="w-35px hover-scale" src="{{ asset('assets/media/svg/files/doc.svg') }}">
+                                </a>
+                            @else
+                                <span class="text-muted">-</span>
+                            @endif
+                        </td>
+                        <td class="text-end pe-4">
+                            <button class="btn btn-sm btn-light-info" data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end">Opsi
+                                <i class="ki-outline ki-down fs-5 ms-1"></i>
+                            </button>
+                            <!--begin::Menu-->
+                            <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-125px py-4" data-kt-menu="true">
+                                <!--begin::Menu item-->
+                                @can('surat keluar-edit')
+                                <div class="menu-item px-3">
+                                    <a href="#" class="menu-link px-3" data-bs-toggle="modal" data-bs-target="#kt_modal_edit{{ $item->id }}">Edit</a>
+                                </div>
+                                @endcan
+                                <!--end::Menu item-->
+                                <!--begin::Menu item-->
+                                @can('surat keluar-hapus')
+                                <div class="menu-item px-3">
+                                    <a href="{{ asset('suratkeluar/'.$item->id.'/hapus') }}" class="menu-link px-3 delete-button">Hapus</a>
+                                </div>
+                                @endcan
+                                <!--end::Menu item-->
                             </div>
-                            @endcan
-                            <!--end::Menu item-->
-                            <!--begin::Menu item-->
-                            @can('surat keluar-hapus')
-                            <div class="menu-item px-3">
-                                <a href="{{ asset('suratkeluar/'.$item->id.'/hapus') }}" class="menu-link px-3 delete-button">Hapus</a>
-                            </div>
-                            @endcan
-                            <!--end::Menu item-->
-                        </div>
-                        <!--end::Menu-->
-                    </td>
-                </tr>
-                @include('arsip.suratkeluar.edit')
-                @endforeach
-            </tbody>
-        </table>
-        <!--end::Table-->
+                            <!--end::Menu-->
+                        </td>
+                    </tr>
+                    @include('arsip.suratkeluar.edit')
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     </div>
     <!--end::Card body-->
 </div>
@@ -108,7 +104,7 @@
 <script src="assets/plugins/custom/datatables/datatables.bundle.js"></script>
 <!--end::Vendors Javascript-->
 <!--begin::Custom Javascript(used for this page only)-->
-<script src="assets/js/custom/apps/ecommerce/catalog/products.js"></script>
+@include('layout.table-init')
 <script src="assets/js/widgets.bundle.js"></script>
 <script src="assets/js/custom/widgets.js"></script>
 <!--end::Custom Javascript-->

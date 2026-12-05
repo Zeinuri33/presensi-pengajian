@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Asrama;
+use App\Models\Daerah;
 use App\Models\Kepalakamar;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -11,20 +12,64 @@ use Illuminate\Support\Facades\Storage;
 class KepalaKamarController extends Controller
 {
     //
-    public function index()
+    public function index(Request $request)
     {
-        $kepalakamar = Kepalakamar::latest()->get();
-        $asrama = Asrama::all();
+        $kepalakamar = Kepalakamar::query()
+            ->select('kepalakamars.*')
+            ->join('asramas', 'asramas.id', '=', 'kepalakamars.asrama_id')
+            ->join('daerahs', 'daerahs.id', '=', 'asramas.daerah_id')
+            ->with('asrama.daerah')
+            ->when($request->filled('daerah_id'), function ($query) use ($request) {
+                $query->where('daerahs.id', $request->daerah_id);
+            })
+            ->orderByRaw("
+                CASE
+                    WHEN daerahs.wilayah = 'Pusat' THEN 1
+                    WHEN daerahs.wilayah = 'Cabang' THEN 2
+                    ELSE 3
+                END
+            ")
+            ->orderByRaw("CASE WHEN daerahs.kode_daerah IN ('ABS', 'ASB') THEN 1 ELSE 0 END")
+            ->orderBy('daerahs.kode_daerah')
+            ->orderBy('asramas.no_urut')
+            ->orderBy('kepalakamars.nama')
+            ->get();
 
-        return view('asrama.kepalakamar.index', compact('kepalakamar' , 'asrama'));
+        $asrama = Asrama::all();
+        $daerahList = Daerah::ordered()->pluck('nama_daerah')->unique()->values();
+        $daerahFilter = Daerah::ordered()->get();
+
+        return view('asrama.kepalakamar.index', compact('kepalakamar' , 'asrama', 'daerahList', 'daerahFilter'));
     }
 
-    public function wakil()
+    public function wakil(Request $request)
     {
-        $wakilkamar = Kepalakamar::latest()->get();
-        $asrama = Asrama::all();
+        $wakilkamar = Kepalakamar::query()
+            ->select('kepalakamars.*')
+            ->join('asramas', 'asramas.id', '=', 'kepalakamars.asrama_id')
+            ->join('daerahs', 'daerahs.id', '=', 'asramas.daerah_id')
+            ->with('asrama.daerah')
+            ->when($request->filled('daerah_id'), function ($query) use ($request) {
+                $query->where('daerahs.id', $request->daerah_id);
+            })
+            ->orderByRaw("
+                CASE
+                    WHEN daerahs.wilayah = 'Pusat' THEN 1
+                    WHEN daerahs.wilayah = 'Cabang' THEN 2
+                    ELSE 3
+                END
+            ")
+            ->orderByRaw("CASE WHEN daerahs.kode_daerah IN ('ABS', 'ASB') THEN 1 ELSE 0 END")
+            ->orderBy('daerahs.kode_daerah')
+            ->orderBy('asramas.no_urut')
+            ->orderBy('kepalakamars.nama')
+            ->get();
 
-        return view('asrama.wakilkamar.index', compact('wakilkamar' , 'asrama'));
+        $asrama = Asrama::all();
+        $daerahList = Daerah::ordered()->pluck('nama_daerah')->unique()->values();
+        $daerahFilter = Daerah::ordered()->get();
+
+        return view('asrama.wakilkamar.index', compact('wakilkamar' , 'asrama', 'daerahList', 'daerahFilter'));
     }
 
     public function store(Request $request)
@@ -154,41 +199,7 @@ class KepalaKamarController extends Controller
 
     public function cetakKA(Request $request)
     {
-        $kepalakamar = Kepalakamar::query()
-            ->select('kepalakamars.*')
-            ->join('asramas', 'asramas.id', '=', 'kepalakamars.asrama_id')
-
-            // WAJIB hanya Kepala Kamar
-            ->where('kepalakamars.jabatan', 'Kepala Kamar')
-
-            // Filter Wilayah
-            ->when($request->wilayah, function ($q) use ($request) {
-                $q->where('asramas.wilayah', $request->wilayah);
-            })
-
-            // Filter Daerah
-            ->when($request->daerah, function ($q) use ($request) {
-                $q->where('asramas.daerah', $request->daerah);
-            })
-
-            // PRIORITAS WILAYAH
-            ->orderByRaw("
-                CASE 
-                    WHEN asramas.wilayah = 'Pusat' THEN 1
-                    WHEN asramas.wilayah = 'Cabang' THEN 2
-                    ELSE 3
-                END
-            ")
-
-            // URUT HURUF KODE
-            ->orderByRaw("REGEXP_REPLACE(asramas.kode, '[0-9]', '') ASC")
-
-            // URUT ANGKA KODE
-            ->orderByRaw("CAST(REGEXP_REPLACE(asramas.kode, '[^0-9]', '') AS UNSIGNED) ASC")
-
-            ->orderBy('kepalakamars.nama')
-            ->with('asrama')
-            ->get();
+        $kepalakamar = $this->queryPetugas($request, 'Kepala Kamar')->get();
 
         $pdf = Pdf::loadView(
             'asrama.kepalakamar.cetak',
@@ -208,43 +219,14 @@ class KepalaKamarController extends Controller
         return $pdf->stream($namaFile);
     }
 
+    public function exportKA(Request $request)
+    {
+        return $this->exportPetugas($request, 'Kepala Kamar', 'data-kepala-kamar');
+    }
+
     public function cetakWK(Request $request)
     {
-        $kepalakamar = Kepalakamar::query()
-            ->select('kepalakamars.*')
-            ->join('asramas', 'asramas.id', '=', 'kepalakamars.asrama_id')
-
-            // WAJIB hanya Kepala Kamar
-            ->where('kepalakamars.jabatan', 'Wakil Kamar')
-
-            // Filter Wilayah
-            ->when($request->wilayah, function ($q) use ($request) {
-                $q->where('asramas.wilayah', $request->wilayah);
-            })
-
-            // Filter Daerah
-            ->when($request->daerah, function ($q) use ($request) {
-                $q->where('asramas.daerah', $request->daerah);
-            })
-
-            // PRIORITAS WILAYAH
-            ->orderByRaw("
-                CASE 
-                    WHEN asramas.wilayah = 'Pusat' THEN 1
-                    WHEN asramas.wilayah = 'Cabang' THEN 2
-                    ELSE 3
-                END
-            ")
-
-            // URUT HURUF KODE
-            ->orderByRaw("REGEXP_REPLACE(asramas.kode, '[0-9]', '') ASC")
-
-            // URUT ANGKA KODE
-            ->orderByRaw("CAST(REGEXP_REPLACE(asramas.kode, '[^0-9]', '') AS UNSIGNED) ASC")
-
-            ->orderBy('kepalakamars.nama')
-            ->with('asrama')
-            ->get();
+        $kepalakamar = $this->queryPetugas($request, 'Wakil Kamar')->get();
 
         $pdf = Pdf::loadView(
             'asrama.wakilkamar.cetak',
@@ -262,6 +244,93 @@ class KepalaKamarController extends Controller
         $namaFile .= '.pdf';
 
         return $pdf->stream($namaFile);
+    }
+
+    public function exportWK(Request $request)
+    {
+        return $this->exportPetugas($request, 'Wakil Kamar', 'data-wakil-kepala-kamar');
+    }
+
+    private function queryPetugas(Request $request, string $jabatan)
+    {
+        return Kepalakamar::query()
+            ->select('kepalakamars.*')
+            ->join('asramas', 'asramas.id', '=', 'kepalakamars.asrama_id')
+            ->join('daerahs', 'daerahs.id', '=', 'asramas.daerah_id')
+            ->where('kepalakamars.jabatan', $jabatan)
+            ->with('asrama.daerah')
+            ->when($request->filled('daerah_id'), function ($query) use ($request) {
+                $query->where('daerahs.id', $request->daerah_id);
+            })
+            ->when($request->filled('wilayah'), function ($query) use ($request) {
+                $query->where('daerahs.wilayah', $request->wilayah);
+            })
+            ->when($request->filled('daerah'), function ($query) use ($request) {
+                $query->where('daerahs.nama_daerah', $request->daerah);
+            })
+            ->orderByRaw("
+                CASE
+                    WHEN daerahs.wilayah = 'Pusat' THEN 1
+                    WHEN daerahs.wilayah = 'Cabang' THEN 2
+                    ELSE 3
+                END
+            ")
+            ->orderByRaw("CASE WHEN daerahs.kode_daerah IN ('ABS', 'ASB') THEN 1 ELSE 0 END")
+            ->orderBy('daerahs.kode_daerah')
+            ->orderBy('asramas.no_urut')
+            ->orderBy('kepalakamars.nama');
+    }
+
+    private function exportPetugas(Request $request, string $jabatan, string $namaFile)
+    {
+        $kepalakamar = $this->queryPetugas($request, $jabatan)->get();
+
+        if ($request->wilayah) {
+            $namaFile .= '-asrama-' . strtolower($request->wilayah);
+        } elseif ($request->daerah) {
+            $namaFile .= '-asrama-' . str_replace(' ', '-', strtolower($request->daerah));
+        }
+
+        $namaFile .= '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $namaFile . '"',
+        ];
+
+        $callback = function () use ($kepalakamar) {
+            $file = fopen('php://output', 'w');
+
+            fwrite($file, "\xEF\xBB\xBF");
+
+            fputcsv($file, [
+                'No',
+                'NIS',
+                'Nama',
+                'Jabatan',
+                'Kode Asrama',
+                'Asrama',
+                'Daerah',
+                'Wilayah',
+            ]);
+
+            foreach ($kepalakamar as $i => $item) {
+                fputcsv($file, [
+                    $i + 1,
+                    $item->nis,
+                    $item->nama,
+                    $item->jabatan,
+                    $item->asrama?->kode,
+                    $item->asrama?->asrama,
+                    $item->asrama?->daerah?->nama_daerah,
+                    $item->asrama?->daerah?->wilayah,
+                ]);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
     public function verifikasi()

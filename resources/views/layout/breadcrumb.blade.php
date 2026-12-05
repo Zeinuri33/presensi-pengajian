@@ -581,4 +581,25 @@
 	<li class="breadcrumb-item text-gray-600 fw-bold lh-1">Transaksi</li>
 	<!--end::Item-->
 </ul>
+@elseif(request()->is('daftar-kunjungan'))
+<h1 class="fs-2 text-gray-900 fw-bold m-0">Data Kunjungan Wali Santri</h1>
+<!--end::Title-->
+<!--begin::Breadcrumb-->
+<ul class="breadcrumb breadcrumb-separatorless fw-semibold fs-7 mb-2">
+	<!--begin::Item-->
+	<li class="breadcrumb-item text-gray-600 fw-bold lh-1">
+		<a href="/" class="text-gray-700 text-hover-primary me-1">
+			<i class="ki-outline ki-home text-gray-500 fs-7"></i>
+		</a>
+	</li>
+	<!--end::Item-->
+	<!--begin::Item-->
+	<li class="breadcrumb-item">
+		<i class="ki-outline ki-right fs-7 text-gray-500 mx-n1"></i>
+	</li>
+	<!--end::Item-->
+	<!--begin::Item-->
+	<li class="breadcrumb-item text-gray-600 fw-bold lh-1">Kunjungan Wali Santri</li>
+	<!--end::Item-->
+</ul>
 @endif

@@ -112,10 +112,10 @@
     <div class="card-body pt-5">
     <!--begin::Table-->
     <div class="table-responsive" style="overflow-x:auto;">
-        <table class="table align-middle table-striped fs-6 gy-4"
+        <table class="table align-middle table-row-dashed table-hover fs-6 gy-5"
                style="min-width:900px;">
-            <thead class="fw-bold fs-5 bg-primary">
-                <tr class="text-center text-white fw-bold fs-7 text-uppercase gs-0">
+            <thead>
+                <tr class="text-center text-gray-500 fw-bold fs-7 text-uppercase gs-0">
                     <th class="rounded-start">Senin</th>
                     <th>Selasa</th>
                     <th>Rabu</th>

@@ -4,7 +4,7 @@
 	<!--begin::Head-->
 	<head>
 <base href="../" />
-		<title>Subbag. Asrama Putra PP. Salafiyah Syafi'iyah Sukorejo</title>
+		<title> PP. Salafiyah Syafi'iyah Sukorejo</title>
 		<meta charset="utf-8" />
 		<meta name="description" content="Subbag. Asrama Putra PP. Salafiyah Syafi'iyah Sukorejo" />
 		<meta name="keywords" content="Subbag. Asrama Putra PP. Salafiyah Syafi'iyah Sukorejo" />
@@ -12,9 +12,6 @@
 		<meta property="og:locale" content="en_US" />
 		<meta property="og:type" content="article" />
 		<meta property="og:title" content="Subbag. Asrama Putra PP. Salafiyah Syafi'iyah Sukorejo" />
-		<meta property="og:url" content="https://keenthemes.com/metronic" />
-		<meta property="og:site_name" content="Metronic by Keenthemes" />
-		<link rel="canonical" href="http://preview.keenthemes.comdashboards/projects.html" />
 		<link rel="shortcut icon" href="{{ asset('assets/media/logos/logo.png') }}" />
 		<!--begin::Fonts(mandatory for all pages)-->
 		<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700" />
@@ -484,7 +481,7 @@
 										<div class="separator mb-4 mx-4"></div>
                                         <!--begin:Menu item-->
                                         @if($user->can('ketua kamar-lihat') || $user->can('wakil kamar-lihat') || $user->can('asrama-lihat'))
-                                        @if(request()->is('asrama'))
+                                        @if(request()->is('asrama') || request()->is('daerah'))
 										<div data-kt-menu-trigger="click" class="menu-item here show menu-accordion">
                                         @elseif(request()->is('kepalakamar') || request()->is('kepalawakilkamar=*') || request()->is('kepalawakilkamar-kehadiran=*'))
 										<div data-kt-menu-trigger="click" class="menu-item here show menu-accordion">
@@ -504,6 +501,20 @@
 											<!--end:Menu link-->
 											<!--begin:Menu sub-->
 											<div class="menu-sub menu-sub-accordion">
+												<!--begin:Menu item-->
+                                                @can('asrama-lihat')
+												<div class="menu-item">
+													<!--begin:Menu link-->
+													<a class="menu-link {{ request()->is('daerah') ? 'active' : ''}}" href="/daerah">
+														<span class="menu-bullet">
+															<span class="bullet bullet-dot"></span>
+														</span>
+														<span class="menu-title">Daerah</span>
+													</a>
+													<!--end:Menu link-->
+												</div>
+                                                @endcan
+												<!--end:Menu item-->
 												<!--begin:Menu item-->
                                                 @can('asrama-lihat')
 												<div class="menu-item">
@@ -560,6 +571,21 @@
                                                 </span>
 												<!--begin::Title-->
 												<span class="menu-title">Semester</span>
+												<!--end::Title-->
+											</a>
+											<!--end::Menu link-->
+										</div>
+										@endcan
+										<!--begin:Menu item-->
+										@can('saran-lihat')
+										<div class="menu-item">
+											<!--begin::Menu link-->
+											<a class="menu-link {{ request()->is('daftar-kunjungan') ? 'active' : ''}}" href="/daftar-kunjungan">
+												<span class="menu-icon">
+                                                    <i class="ki-outline ki-message-text fs-2"></i>
+                                                </span>
+												<!--begin::Title-->
+												<span class="menu-title">Kunjungan Wali Santri</span>
 												<!--end::Title-->
 											</a>
 											<!--end::Menu link-->
