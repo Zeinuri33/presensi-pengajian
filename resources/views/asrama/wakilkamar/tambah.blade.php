@@ -1,7 +1,7 @@
 <!--begin::Modal - Update user details-->
 <div class="modal fade" id="kt_modal_tambah" tabindex="-1" aria-hidden="true">
     <!--begin::Modal dialog-->
-    <div class="modal-dialog modal-dialog-centered mw-600px">
+    <div class="modal-dialog modal-dialog-centered mw-800px">
         <!--begin::Modal content-->
         <div class="modal-content">
         <div class="modal-header pb-0 border-0 justify-content-end">
@@ -26,7 +26,20 @@
                     <!--end::Title-->
                 </div>
                 <!--end::Heading-->
-                <!--begin::Input group-->
+                <!--begin::Tabs-->
+                <ul class="nav nav-tabs nav-line-tabs nav-line-tabs-2x mb-8" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link active" data-bs-toggle="tab" href="#kt_tab_utama_tambah_wakil" role="tab">Data Utama</a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" data-bs-toggle="tab" href="#kt_tab_lanjutan_tambah_wakil" role="tab">Isian Lanjutan</a>
+                    </li>
+                </ul>
+                <!--end::Tabs-->
+                <div class="tab-content">
+                <!--begin::Tab - Data Utama-->
+                <div class="tab-pane fade show active" id="kt_tab_utama_tambah_wakil" role="tabpanel">
+                @include('asrama.partials.pilih-santri')
                 <!--begin::Input group-->
                 <div class="text-center fv-row mb-7">
                     <!--begin::Label-->
@@ -99,16 +112,15 @@
                     <!--end::Input-->
                 </div>
                 <!--end::Input group-->
-                <div class="fv-row mb-14">
-                    <!--begin::Label-->
-                    <label class="required fw-semibold fs-6 mb-2">Asrama</label>
-                    <!--end::Label-->
-                    <select class="form-select" name="asrama_id" data-control="select2" data-hide-search="true" data-placeholder="Pilih Asrama">
-                        <option></option>
-                        @foreach ($asrama as $kamar)
-                        <option value="{{ $kamar->id }}">{{ $kamar->asrama . '-' . $kamar->kode }}</option>
-                        @endforeach
-                    </select>
+                @include('asrama.partials.pilih-asrama')
+                @include('asrama.partials.tahun-diangkat')
+                </div>
+                <!--end::Tab - Data Utama-->
+                <!--begin::Tab - Isian Lanjutan-->
+                <div class="tab-pane fade" id="kt_tab_lanjutan_tambah_wakil" role="tabpanel">
+                    @include('asrama.partials.isian-lanjutan')
+                </div>
+                <!--end::Tab - Isian Lanjutan-->
                 </div>
                 <input type="hidden" name="jabatan" value="Wakil Kamar">
                 <div class="text-center">

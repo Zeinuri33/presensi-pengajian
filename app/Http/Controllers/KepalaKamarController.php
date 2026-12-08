@@ -36,10 +36,12 @@ class KepalaKamarController extends Controller
             ->get();
 
         $asrama = Asrama::all();
+        $daerah = Daerah::ordered()->get();
         $daerahList = Daerah::ordered()->pluck('nama_daerah')->unique()->values();
         $daerahFilter = Daerah::ordered()->get();
+        $santriTersedia = $this->santriTanpaJabatan();
 
-        return view('asrama.kepalakamar.index', compact('kepalakamar' , 'asrama', 'daerahList', 'daerahFilter'));
+        return view('asrama.kepalakamar.index', compact('kepalakamar' , 'asrama', 'daerah', 'daerahList', 'daerahFilter', 'santriTersedia'));
     }
 
     public function wakil(Request $request)
@@ -66,17 +68,175 @@ class KepalaKamarController extends Controller
             ->get();
 
         $asrama = Asrama::all();
+        $daerah = Daerah::ordered()->get();
         $daerahList = Daerah::ordered()->pluck('nama_daerah')->unique()->values();
         $daerahFilter = Daerah::ordered()->get();
+        $santriTersedia = $this->santriTanpaJabatan();
 
-        return view('asrama.wakilkamar.index', compact('wakilkamar' , 'asrama', 'daerahList', 'daerahFilter'));
+        return view('asrama.wakilkamar.index', compact('wakilkamar' , 'asrama', 'daerah', 'daerahList', 'daerahFilter', 'santriTersedia'));
+    }
+
+    private function santriTanpaJabatan()
+    {
+        return Santri::query()
+            ->with('asrama.daerah')
+            ->where(function ($query) {
+                $query->whereNull('jabatan')
+                    ->orWhereNotIn('jabatan', ['Kepala Kamar', 'Wakil Kamar']);
+            })
+            ->orderBy('nama')
+            ->get();
+    }
+
+    public function santri(Request $request)
+    {
+        $santri = Santri::query()
+            ->select('santris.*')
+            ->leftJoin('asramas', 'asramas.id', '=', 'santris.asrama_id')
+            ->leftJoin('daerahs', 'daerahs.id', '=', 'asramas.daerah_id')
+            ->with('asrama.daerah')
+            ->when($request->filled('daerah_id'), function ($query) use ($request) {
+                $query->where('daerahs.id', $request->daerah_id);
+            })
+            ->when($request->filled('asrama_id'), function ($query) use ($request) {
+                $query->where('santris.asrama_id', $request->asrama_id);
+            })
+            ->orderBy('daerahs.kode_daerah')
+            ->orderBy('asramas.no_urut')
+            ->orderBy('santris.nama')
+            ->get();
+
+        $daerahFilter = Daerah::ordered()->get();
+        $asramaFilter = Asrama::query()
+            ->with('daerah')
+            ->orderBy('daerah_id')
+            ->orderBy('no_urut')
+            ->get();
+        $daerah = $daerahFilter;
+        $asrama = Asrama::all();
+
+        return view('asrama.santri.index', compact('santri', 'daerahFilter', 'asramaFilter', 'daerah', 'asrama'));
+    }
+
+    public function santriStore(Request $request)
+    {
+        if (!$request->asrama_id) {
+            return back()->with('error', 'Silakan pilih daerah dan asrama terlebih dahulu.');
+        }
+
+        if ($request->nokartu) {
+            $cekKTS = Santri::where('nokartu', $request->nokartu)->first();
+
+            if ($cekKTS) {
+                return back()->with('error', 'KTS ini sudah digunakan.');
+            }
+        }
+
+        $namafoto = null;
+
+        if ($request->hasFile('foto')) {
+            $foto = $request->file('foto');
+            $foto->storeAs('public/kepalakamar', $foto->hashName());
+            $namafoto = $foto->hashName();
+        }
+
+        $data = array_merge([
+            'nokartu' => $request->nokartu,
+            'nis' => $request->nis,
+            'nama' => $request->nama,
+            'jabatan' => null,
+            'asrama_id' => $request->asrama_id ?: null,
+            'foto' => $namafoto,
+        ], $this->detailFields($request));
+
+        unset($data['tahun_diangkat']);
+
+        Santri::create($data);
+
+        return back()->with('success', 'Data santri berhasil disimpan');
+    }
+
+    public function santriEdit($id)
+    {
+        $santri = Santri::findOrFail($id);
+        $asrama = Asrama::all();
+        $daerah = Daerah::ordered()->get();
+
+        return view('asrama.santri.edit', compact('santri', 'asrama', 'daerah'));
+    }
+
+    public function santriUpdate(Request $request, $id)
+    {
+        $santri = Santri::findOrFail($id);
+
+        if ($request->nokartu) {
+            $cekKTS = Santri::where('nokartu', $request->nokartu)
+                ->where('id', '!=', $id)
+                ->first();
+
+            if ($cekKTS) {
+                return back()->with('error', 'KTS ini sudah digunakan.');
+            }
+        }
+
+        $data = array_merge([
+            'nokartu' => $request->nokartu,
+            'nis' => $request->nis,
+            'nama' => $request->nama,
+            'asrama_id' => $request->asrama_id ?: $santri->asrama_id,
+        ], $this->detailFields($request));
+
+        unset($data['tahun_diangkat']);
+
+        if ($request->hasFile('foto')) {
+            $foto = $request->file('foto');
+            $foto->storeAs('public/kepalakamar', $foto->hashName());
+
+            if ($santri->foto) {
+                Storage::delete('public/kepalakamar/' . $santri->foto);
+            }
+
+            $data['foto'] = $foto->hashName();
+        }
+
+        $santri->update($data);
+
+        return redirect('/santri')->with('success', 'Data santri berhasil diperbarui');
+    }
+
+    public function santriHapus($id)
+    {
+        $santri = Santri::findOrFail($id);
+
+        Storage::delete('public/kepalakamar/' . $santri->foto);
+
+        $santri->delete();
+
+        return back()->with('success', 'Data santri berhasil dihapus');
     }
 
     public function store(Request $request)
     {
+        if (!$request->asrama_id) {
+            return back()->with('error', 'Silakan pilih daerah dan asrama terlebih dahulu.');
+        }
+
+        // Santri lama yang dipilih untuk diangkat (opsional).
+        $dariDataSantri = $request->filled('santri_id')
+            ? Santri::find($request->santri_id)
+            : null;
+
+        if ($request->filled('santri_id') && !$dariDataSantri) {
+            return back()->with('error', 'Data santri yang dipilih tidak ditemukan.');
+        }
+
         // Cek apakah NIS sudah ada di tabel kepala_kamars
         if ($request->nokartu) {
-            $cekKTS = Santri::where('nokartu', $request->nokartu)->first();
+            $cekKTS = Santri::where('nokartu', $request->nokartu)
+                ->when($dariDataSantri, function ($query) use ($dariDataSantri) {
+                    $query->where('id', '!=', $dariDataSantri->id);
+                })
+                ->first();
 
             if ($cekKTS) {
                 return back()->with('error', 'KTS ini sudah digunakan.');
@@ -95,20 +255,42 @@ class KepalaKamarController extends Controller
 
         $existing = $asrama->kepalakamar()
             ->where('jabatan', $request->jabatan)
+            ->when($dariDataSantri, function ($query) use ($dariDataSantri) {
+                $query->where('id', '!=', $dariDataSantri->id);
+            })
             ->first();
 
         if ($existing) {
             return back()->with('error', "Asrama ini sudah memiliki santri dengan jabatan {$request->jabatan}.");
         }
 
-        Santri::create([
+        $data = [
             'nokartu' => $request->nokartu,
             'nis' => $request->nis,
             'nama' => $request->nama,
             'jabatan' => $request->jabatan,
             'asrama_id' => $request->asrama_id,
-            'foto' => $namafoto
-        ]);
+        ];
+
+        if ($dariDataSantri) {
+            // Isian lanjutan yang dikosongkan tidak menimpa data santri yang sudah ada.
+            $data = array_merge($data, array_filter(
+                $this->detailFields($request),
+                fn ($nilai) => $nilai !== null
+            ));
+
+            if ($namafoto) {
+                $data['foto'] = $namafoto;
+            }
+
+            $dariDataSantri->update($data);
+
+            return back()->with('success', 'Santri berhasil diangkat sebagai ' . $request->jabatan . '.');
+        }
+
+        $data = array_merge($data, $this->detailFields($request), ['foto' => $namafoto]);
+
+        Santri::create($data);
 
         return back()->with('success', 'Data berhasil disimpan');
     }
@@ -117,12 +299,17 @@ class KepalaKamarController extends Controller
     {
         $kepalakamar = Santri::findOrFail($id);
         $asrama = Asrama::all();
+        $daerah = Daerah::ordered()->get();
 
-        return view('asrama.kepalakamar.edit', compact('kepalakamar', 'asrama'));
+        return view('asrama.kepalakamar.edit', compact('kepalakamar', 'asrama', 'daerah'));
     }
 
     public function update(Request $request, $id)
     {
+        if (!$request->asrama_id) {
+            return back()->with('error', 'Silakan pilih daerah dan asrama terlebih dahulu.');
+        }
+
         $kepalakamar = Santri::findOrFail($id);
 
         // Cek apakah ada NIS yang sama di entri lain
@@ -157,22 +344,22 @@ class KepalaKamarController extends Controller
                 Storage::delete('public/kepalakamar/' . $kepalakamar->foto);
             }
 
-            $kepalakamar->update([
+            $kepalakamar->update(array_merge([
                 'foto' => $foto->hashName(),
                 'nokartu' => $request->nokartu,
                 'nis' => $request->nis,
                 'nama' => $request->nama,
                 'jabatan' => $request->jabatan,
                 'asrama_id' => $request->asrama_id
-            ]);
+            ], $this->detailFields($request)));
         } else {
-            $kepalakamar->update([
+            $kepalakamar->update(array_merge([
                 'nis' => $request->nis,
                 'nokartu' => $request->nokartu,
                 'nama' => $request->nama,
                 'jabatan' => $request->jabatan,
                 'asrama_id' => $request->asrama_id
-            ]);
+            ], $this->detailFields($request)));
         }
 
         // Redirect sesuai jabatan
@@ -184,6 +371,26 @@ class KepalaKamarController extends Controller
 
         // Fallback jika jabatan tidak dikenali
         return redirect()->back()->with('success', 'Data berhasil diperbarui');
+    }
+
+    /**
+     * Isian lanjutan santri (semua nullable / boleh kosong).
+     */
+    private function detailFields(Request $request): array
+    {
+        return [
+            'tempat_lahir' => $request->tempat_lahir ?: null,
+            'wali' => $request->wali ?: null,
+            'desa' => $request->desa ?: null,
+            'kecamatan' => $request->kecamatan ?: null,
+            'kabupaten' => $request->kabupaten ?: null,
+            'provinsi' => $request->provinsi ?: null,
+            'pagi' => $request->pagi ?: null,
+            'sore' => $request->sore ?: null,
+            'malam' => $request->malam ?: null,
+            'tahun_masuk' => $request->tahun_masuk ?: null,
+            'tahun_diangkat' => $request->tahun_diangkat ?: null,
+        ];
     }
 
     public function hapus($id)

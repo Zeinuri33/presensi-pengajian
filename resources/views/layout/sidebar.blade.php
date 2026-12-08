@@ -507,7 +507,7 @@
                                         @if($user->can('ketua kamar-lihat') || $user->can('wakil kamar-lihat') || $user->can('asrama-lihat'))
                                         @if(request()->is('asrama') || request()->is('daerah'))
 										<div data-kt-menu-trigger="click" class="menu-item here show menu-accordion">
-                                        @elseif(request()->is('kepalakamar') || request()->is('kepalawakilkamar=*') || request()->is('kepalawakilkamar-kehadiran=*'))
+                                        @elseif(request()->is('kepalakamar') || request()->is('kepalawakilkamar=*') || request()->is('kepalawakilkamar-kehadiran=*') || request()->is('santri') || request()->is('santri/*'))
 										<div data-kt-menu-trigger="click" class="menu-item here show menu-accordion">
                                         @elseif(request()->is('wakilkamar'))
 										<div data-kt-menu-trigger="click" class="menu-item here show menu-accordion">
@@ -578,6 +578,20 @@
 														<span class="menu-title">Wakil Kepala Kamar</span>
 													</a>
 													<!--end:Menu link-->
+												</div>
+                                                @endcan
+												<!--end:Menu item-->
+												<!--begin:Menu item-->
+                                                @can('kepala kamar-lihat')
+												<div class="menu-item">
+													<!--begin::Menu link-->
+													<a class="menu-link {{ request()->is('santri') || request()->is('santri/*') ? 'active' : ''}}" href="/santri">
+														<span class="menu-bullet">
+															<span class="bullet bullet-dot"></span>
+														</span>
+														<span class="menu-title">Santri</span>
+													</a>
+													<!--end::Menu link-->
 												</div>
                                                 @endcan
 												<!--end:Menu item-->
@@ -817,3 +831,92 @@
 </script>
 <script src="{{ asset('assets/plugins/global/plugins.bundle.js') }}"></script>
 <script src="{{ asset('assets/js/scripts.bundle.js') }}"></script>
+
+<script>
+    $(function () {
+        // Filter pilihan asrama berdasarkan daerah yang dipilih.
+        function syncAsrama($daerah, reset) {
+            var $asrama = $daerah.closest('form').find('.pilih-asrama');
+
+            if (!$asrama.length) {
+                return;
+            }
+
+            var all = $asrama.data('asrama-options');
+
+            if (!all) {
+                all = $asrama.find('option[data-daerah]').clone();
+                $asrama.data('asrama-options', all);
+            }
+
+            var selected = reset ? null : $asrama.val();
+            var daerahId = $daerah.val();
+
+            $asrama.empty().append($('<option>', { value: '', text: 'Pilih Asrama' }));
+
+            all.each(function () {
+                var $option = $(this);
+
+                if (daerahId && String($option.data('daerah')) === String(daerahId)) {
+                    $asrama.append($option.clone());
+                }
+            });
+
+            if (selected && $asrama.find('option[value="' + selected + '"]').length) {
+                $asrama.val(selected);
+            } else {
+                $asrama.val('');
+            }
+
+            $asrama.trigger('change.select2');
+        }
+
+        $(document).on('change', '.filter-daerah', function () {
+            syncAsrama($(this), true);
+        });
+
+        $('.filter-daerah').each(function () {
+            syncAsrama($(this), false);
+        });
+
+        // Tampilkan tahun diangkat hanya jika jabatan terisi.
+        function syncTahunDiangkat($form) {
+            var $jabatan = $form.find('[name="jabatan"]');
+
+            if (!$jabatan.length) {
+                return;
+            }
+
+            var terisi = String($jabatan.val() || '').trim() !== '';
+            $form.find('.field-tahun-diangkat').toggle(terisi);
+        }
+
+        $(document).on('change', 'select[name="jabatan"]', function () {
+            syncTahunDiangkat($(this).closest('form'));
+        });
+
+        $('form').each(function () {
+            syncTahunDiangkat($(this));
+        });
+
+        // Isi otomatis form dari data santri yang dipilih.
+        $(document).on('change', '.pilih-santri', function () {
+            var $option = $(this).find('option:selected');
+            var $form = $(this).closest('form');
+
+            if (!$(this).val()) {
+                return;
+            }
+
+            $form.find('[name="nokartu"]').val($option.data('nokartu') || '');
+            $form.find('[name="nis"]').val($option.data('nis') || '');
+            $form.find('[name="nama"]').val($option.data('nama') || '');
+
+            $form.find('.filter-daerah')
+                .val($option.data('daerah') || '')
+                .trigger('change');
+
+            $form.find('.pilih-asrama').val($option.data('asrama') || '');
+        });
+    });
+</script>

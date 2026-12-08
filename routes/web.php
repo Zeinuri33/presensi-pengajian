@@ -141,6 +141,11 @@ Route::middleware(['auth', PermissionMiddleware::class . ':asrama-hapus'])->grou
 //Kepala Kamar
 Route::middleware(['auth', PermissionMiddleware::class . ':kepala kamar-lihat'])->group(function () {
     Route::resource('/kepalakamar', KepalaKamarController::class);
+    Route::get('/santri', [KepalaKamarController::class, 'santri'])->name('santri.index');
+    Route::post('/santri', [KepalaKamarController::class, 'santriStore'])->name('santri.store');
+    Route::get('/santri/{id}/edit', [KepalaKamarController::class, 'santriEdit'])->name('santri.edit');
+    Route::put('/santri/{id}', [KepalaKamarController::class, 'santriUpdate'])->name('santri.update');
+    Route::get('/santri/{id}/hapus', [KepalaKamarController::class, 'santriHapus'])->name('santri.hapus');
     Route::get('/kepalakamar-cetak', [KepalaKamarController::class, 'cetakKA'])->name('kepalakamar.cetak');
     Route::get('/kepalakamar-excel', [KepalaKamarController::class, 'exportKA'])->name('kepalakamar.excel');
 });

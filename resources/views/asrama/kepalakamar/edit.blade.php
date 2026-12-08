@@ -20,6 +20,19 @@
             @method('PUT')
             <!--begin::Card body-->
             <div class="card-body border-top p-9">
+                <!--begin::Tabs-->
+                <ul class="nav nav-tabs nav-line-tabs nav-line-tabs-2x mb-8" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link active" data-bs-toggle="tab" href="#kt_tab_utama_edit" role="tab">Data Utama</a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" data-bs-toggle="tab" href="#kt_tab_lanjutan_edit" role="tab">Isian Lanjutan</a>
+                    </li>
+                </ul>
+                <!--end::Tabs-->
+                <div class="tab-content">
+                <!--begin::Tab - Data Utama-->
+                <div class="tab-pane fade show active" id="kt_tab_utama_edit" role="tabpanel">
                 <!--begin::Input group-->
                 <div class="row mb-6">
                     <!--begin::Label-->
@@ -125,26 +138,16 @@
                     <!--end::Col-->
                 </div>
                 <!--end::Input group-->
-                <!--begin::Input group-->
-                <div class="row mb-6">
-                    <!--begin::Label-->
-                    <label class="col-lg-4 col-form-label fw-semibold fs-6 required">Asrama</label>
-                    <!--end::Label-->
-                    <!--begin::Col-->
-                    <div class="col-lg-8 fv-row">
-                        <select class="form-select" name="asrama_id" data-control="select2" data-hide-search="false" data-placeholder="Pilih Asrama">
-                            <option></option>
-                            @foreach ($asrama as $kamar)
-                                <option value="{{ $kamar->id }}"
-                                    {{ old('asrama_id', $kepalakamar->asrama_id) == $kamar->id ? 'selected' : '' }}>
-                                    {{ $kamar->asrama . '-' . $kamar->kode }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <!--end::Col-->
+                @include('asrama.partials.pilih-asrama', ['santri' => $kepalakamar, 'horizontal' => true])
+                @include('asrama.partials.tahun-diangkat', ['santri' => $kepalakamar, 'horizontal' => true])
                 </div>
-                <!--end::Input group-->
+                <!--end::Tab - Data Utama-->
+                <!--begin::Tab - Isian Lanjutan-->
+                <div class="tab-pane fade" id="kt_tab_lanjutan_edit" role="tabpanel">
+                    @include('asrama.partials.isian-lanjutan', ['santri' => $kepalakamar])
+                </div>
+                <!--end::Tab - Isian Lanjutan-->
+                </div>
             </div>
             <!--end::Card body-->
             @php
