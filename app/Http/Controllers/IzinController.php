@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Izin;
-use App\Models\Kepalakamar;
+use App\Models\Santri;
 use Illuminate\Http\Request;
 
 class IzinController extends Controller
@@ -30,13 +30,13 @@ class IzinController extends Controller
             'keterangan' => 'nullable|string',
         ]);
 
-        $kepalakamar = Kepalakamar::where('nokartu', $request->nokartu)->first();
+        $kepalakamar = Santri::where('nokartu', $request->nokartu)->first();
 
         if (!$kepalakamar) {
             return back()->with('error', 'NIS tidak ditemukan.');
         }
 
-        $sudah = Izin::where('kepalakamar_id', $kepalakamar->id)
+        $sudah = Izin::where('santri_id', $kepalakamar->id)
             ->whereDate('tanggal', $request->tanggal)
             ->exists();
 
@@ -45,7 +45,7 @@ class IzinController extends Controller
         }
 
         Izin::create([
-            'kepalakamar_id' => $kepalakamar->id,
+            'santri_id' => $kepalakamar->id,
             'tanggal' => $request->tanggal,
             'keterangan' => $request->keterangan,
         ]);
@@ -63,7 +63,7 @@ class IzinController extends Controller
         $izin = Izin::findOrFail($id);
 
         // Cek apakah sudah ada izin di tanggal tersebut selain dirinya sendiri
-        $cekDuplikat = Izin::where('kepalakamar_id', $izin->kepalakamar_id)
+        $cekDuplikat = Izin::where('santri_id', $izin->santri_id)
             ->whereDate('tanggal', $request->tanggal)
             ->where('id', '!=', $izin->id)
             ->exists();

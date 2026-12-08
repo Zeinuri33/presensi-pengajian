@@ -4,22 +4,22 @@
 <!--begin::Products-->
 <div class="card card-flush">
     <!--begin::Card header-->
-    <div class="card-header align-items-center py-5 gap-2 gap-md-5" style="background-image: url('{{ asset('assets/media/ibrahimy/akses.png') }}'); background-size: cover; background-position: center; background-color: rgba(0,0,0,0.3); background-blend-mode: darken; color: white;">
+    <div class="card-header align-items-center py-5 gap-3 flex-wrap" style="background-image: url('{{ asset('assets/media/ibrahimy/akses.png') }}'); background-size: cover; background-position: center; background-color: rgba(0,0,0,0.3); background-blend-mode: darken; color: white;">
         <!--begin::Card title-->
         <div class="card-title">
             <!--begin::Search-->
-            <div class="d-flex align-items-center position-relative my-1">
+            <div class="d-flex align-items-center position-relative">
                 <i class="ki-outline ki-magnifier fs-3 position-absolute ms-4"></i>
-                <input type="text" data-kt-ecommerce-product-filter="search" class="form-control w-250px ps-12" placeholder="Cari Kepala Kamar" />
+                <input type="text" data-kt-ecommerce-product-filter="search" class="form-control form-control-sm w-250px ps-12" placeholder="Cari Kepala Kamar" />
             </div>
             <!--end::Search-->
         </div>
         <!--end::Card title-->
 
         <!--begin::Card toolbar-->
-        <div class="card-toolbar flex-row-fluid justify-content-end gap-5">
+        <div class="card-toolbar flex-row-fluid justify-content-end gap-2 gap-lg-3 flex-wrap">
             <form method="GET" action="/kepalakamar">
-                <select name="daerah_id" class="form-select w-200px" onchange="this.form.submit()">
+                <select name="daerah_id" class="form-select form-select-sm w-200px" onchange="this.form.submit()">
                     <option value="">Semua Daerah</option>
                     @foreach ($daerahFilter as $d)
                         <option value="{{ $d->id }}" {{ request('daerah_id') == $d->id ? 'selected' : '' }}>
@@ -29,10 +29,10 @@
                 </select>
             </form>
 
-            <form method="GET" action="{{ route('kepalakamar.cetak') }}" target="_blank" class="row">
+            <form method="GET" action="{{ route('kepalakamar.cetak') }}" target="_blank" class="d-flex flex-wrap align-items-center gap-2">
                 {{-- SELECT WILAYAH --}}
-                <div class="col-md-4">
-                    <select name="wilayah" id="wilayah" class="form-select" >
+                <div>
+                    <select name="wilayah" id="wilayah" class="form-select form-select-sm w-200px" >
                         <option value="">Pilih Wilayah</option>
                         <option value="Pusat">Pusat</option>
                         <option value="Cabang">Cabang</option>
@@ -40,8 +40,8 @@
                 </div>
 
                 {{-- SELECT DAERAH --}}
-                <div class="col-md-4">
-                    <select name="daerah" id="daerah" class="form-select" >
+                <div>
+                    <select name="daerah" id="daerah" class="form-select form-select-sm w-200px" >
                         <option value="">Pilih Daerah</option>
                         @foreach ($daerahList as $d)
                             <option value="{{ $d }}">{{ $d }}</option>
@@ -49,11 +49,11 @@
                     </select>
                 </div>
 
-                <div class="col-md-4 d-flex gap-2">
-                    <button class="btn btn-danger" type="submit" formaction="{{ route('kepalakamar.cetak') }}" formtarget="_blank">
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-danger" type="submit" formaction="{{ route('kepalakamar.cetak') }}" formtarget="_blank">
                         PDF
                     </button>
-                    <button class="btn btn-success" type="submit" formaction="{{ route('kepalakamar.excel') }}">
+                    <button class="btn btn-sm btn-success" type="submit" formaction="{{ route('kepalakamar.excel') }}">
                         Excel
                     </button>
                 </div>
@@ -61,7 +61,7 @@
 
             <!--begin::Add product-->
             @can('kepala kamar-tambah')
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#kt_modal_tambah">
+            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#kt_modal_tambah">
                 <i class="ki-duotone ki-plus fs-2"></i>Tambah
             </button>
             @endcan

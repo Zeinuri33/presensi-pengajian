@@ -105,7 +105,7 @@ class TransaksiController extends Controller
         $kembali = $bayar - $total;
 
         Transaksi::create([
-            'kepalakamar_id' => $request->kepalakamar_id,
+            'santri_id' => $request->santri_id,
             'durasi'         => $durasi,
             'total'          => $total,
             'bayar'          => $bayar,

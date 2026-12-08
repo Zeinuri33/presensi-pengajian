@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Asrama;
 use App\Models\Daerah;
-use App\Models\Kepalakamar;
+use App\Models\Santri;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -14,9 +14,9 @@ class KepalaKamarController extends Controller
     //
     public function index(Request $request)
     {
-        $kepalakamar = Kepalakamar::query()
-            ->select('kepalakamars.*')
-            ->join('asramas', 'asramas.id', '=', 'kepalakamars.asrama_id')
+        $kepalakamar = Santri::query()
+            ->select('santris.*')
+            ->join('asramas', 'asramas.id', '=', 'santris.asrama_id')
             ->join('daerahs', 'daerahs.id', '=', 'asramas.daerah_id')
             ->with('asrama.daerah')
             ->when($request->filled('daerah_id'), function ($query) use ($request) {
@@ -32,7 +32,7 @@ class KepalaKamarController extends Controller
             ->orderByRaw("CASE WHEN daerahs.kode_daerah IN ('ABS', 'ASB') THEN 1 ELSE 0 END")
             ->orderBy('daerahs.kode_daerah')
             ->orderBy('asramas.no_urut')
-            ->orderBy('kepalakamars.nama')
+            ->orderBy('santris.nama')
             ->get();
 
         $asrama = Asrama::all();
@@ -44,9 +44,9 @@ class KepalaKamarController extends Controller
 
     public function wakil(Request $request)
     {
-        $wakilkamar = Kepalakamar::query()
-            ->select('kepalakamars.*')
-            ->join('asramas', 'asramas.id', '=', 'kepalakamars.asrama_id')
+        $wakilkamar = Santri::query()
+            ->select('santris.*')
+            ->join('asramas', 'asramas.id', '=', 'santris.asrama_id')
             ->join('daerahs', 'daerahs.id', '=', 'asramas.daerah_id')
             ->with('asrama.daerah')
             ->when($request->filled('daerah_id'), function ($query) use ($request) {
@@ -62,7 +62,7 @@ class KepalaKamarController extends Controller
             ->orderByRaw("CASE WHEN daerahs.kode_daerah IN ('ABS', 'ASB') THEN 1 ELSE 0 END")
             ->orderBy('daerahs.kode_daerah')
             ->orderBy('asramas.no_urut')
-            ->orderBy('kepalakamars.nama')
+            ->orderBy('santris.nama')
             ->get();
 
         $asrama = Asrama::all();
@@ -76,7 +76,7 @@ class KepalaKamarController extends Controller
     {
         // Cek apakah NIS sudah ada di tabel kepala_kamars
         if ($request->nokartu) {
-            $cekKTS = Kepalakamar::where('nokartu', $request->nokartu)->first();
+            $cekKTS = Santri::where('nokartu', $request->nokartu)->first();
 
             if ($cekKTS) {
                 return back()->with('error', 'KTS ini sudah digunakan.');
@@ -101,7 +101,7 @@ class KepalaKamarController extends Controller
             return back()->with('error', "Asrama ini sudah memiliki santri dengan jabatan {$request->jabatan}.");
         }
 
-        Kepalakamar::create([
+        Santri::create([
             'nokartu' => $request->nokartu,
             'nis' => $request->nis,
             'nama' => $request->nama,
@@ -115,7 +115,7 @@ class KepalaKamarController extends Controller
 
     public function edit($id)
     {
-        $kepalakamar = Kepalakamar::findOrFail($id);
+        $kepalakamar = Santri::findOrFail($id);
         $asrama = Asrama::all();
 
         return view('asrama.kepalakamar.edit', compact('kepalakamar', 'asrama'));
@@ -123,11 +123,11 @@ class KepalaKamarController extends Controller
 
     public function update(Request $request, $id)
     {
-        $kepalakamar = KepalaKamar::findOrFail($id);
+        $kepalakamar = Santri::findOrFail($id);
 
         // Cek apakah ada NIS yang sama di entri lain
         if ($request->nokartu) {
-            $cekKTS = Kepalakamar::where('nokartu', $request->nokartu)
+            $cekKTS = Santri::where('nokartu', $request->nokartu)
                 ->where('id', '!=', $id)
                 ->first();
 
@@ -138,7 +138,7 @@ class KepalaKamarController extends Controller
 
 
         // Validasi jabatan duplikat di asrama yang sama, kecuali jika baris yang sama
-        $cekDuplikat = KepalaKamar::where('asrama_id', $request->asrama_id)
+        $cekDuplikat = Santri::where('asrama_id', $request->asrama_id)
             ->where('jabatan', $request->jabatan)
             ->where('id', '!=', $kepalakamar->id)
             ->exists();
@@ -188,7 +188,7 @@ class KepalaKamarController extends Controller
 
     public function hapus($id)
     {
-        $kepalakamar = Kepalakamar::findOrFail($id);
+        $kepalakamar = Santri::findOrFail($id);
 
         Storage::delete('public/kepalakamar/'. $kepalakamar->foto);
 
@@ -253,11 +253,11 @@ class KepalaKamarController extends Controller
 
     private function queryPetugas(Request $request, string $jabatan)
     {
-        return Kepalakamar::query()
-            ->select('kepalakamars.*')
-            ->join('asramas', 'asramas.id', '=', 'kepalakamars.asrama_id')
+        return Santri::query()
+            ->select('santris.*')
+            ->join('asramas', 'asramas.id', '=', 'santris.asrama_id')
             ->join('daerahs', 'daerahs.id', '=', 'asramas.daerah_id')
-            ->where('kepalakamars.jabatan', $jabatan)
+            ->where('santris.jabatan', $jabatan)
             ->with('asrama.daerah')
             ->when($request->filled('daerah_id'), function ($query) use ($request) {
                 $query->where('daerahs.id', $request->daerah_id);
@@ -278,7 +278,7 @@ class KepalaKamarController extends Controller
             ->orderByRaw("CASE WHEN daerahs.kode_daerah IN ('ABS', 'ASB') THEN 1 ELSE 0 END")
             ->orderBy('daerahs.kode_daerah')
             ->orderBy('asramas.no_urut')
-            ->orderBy('kepalakamars.nama');
+            ->orderBy('santris.nama');
     }
 
     private function exportPetugas(Request $request, string $jabatan, string $namaFile)
@@ -347,7 +347,7 @@ class KepalaKamarController extends Controller
             'nokartu' => 'required'
         ]);
 
-        $kepalakamar = Kepalakamar::where('nokartu', $request->nokartu)->first();
+        $kepalakamar = Santri::where('nokartu', $request->nokartu)->first();
         if (!$kepalakamar) {
             return back()
                 ->with('error', 'KTS/El-Santri tidak terdaftar sebagai Kepala Kamar atau Wakil Kepala Kamar.');

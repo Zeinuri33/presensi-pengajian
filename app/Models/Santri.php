@@ -4,10 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Kepalakamar extends Model
+class Santri extends Model
 {
     //
-    protected $table = 'kepalakamars';
+    protected $table = 'santris';
     protected $guarded = ['id'];
 
     public function asrama()
@@ -23,7 +23,7 @@ class Kepalakamar extends Model
     // relasi ke absensi
     public function absens()
     {
-        return $this->hasMany(Absen::class, 'kepalakamar_id');
+        return $this->hasMany(Absen::class, 'santri_id');
     }
 
 

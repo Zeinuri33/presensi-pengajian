@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Asrama;
-use App\Models\Kepalakamar;
+use App\Models\Santri;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -24,12 +24,12 @@ class KhidmahController extends Controller
          * AMBIL PETUGAS WILAYAH PUSAT
          * ➜ ABS selalu di urutan paling akhir
          */
-        $petugas = Kepalakamar::query()
-            ->select('kepalakamars.*')
-            ->join('asramas', 'asramas.id', '=', 'kepalakamars.asrama_id')
+        $petugas = Santri::query()
+            ->select('santris.*')
+            ->join('asramas', 'asramas.id', '=', 'santris.asrama_id')
             ->join('daerahs', 'daerahs.id', '=', 'asramas.daerah_id')
             ->where('daerahs.wilayah', 'Pusat')
-            ->whereIn('kepalakamars.jabatan', ['Kepala Kamar', 'Wakil Kamar'])
+            ->whereIn('santris.jabatan', ['Kepala Kamar', 'Wakil Kamar'])
 
             // 🔥 ABS paling akhir
             ->orderByRaw("
@@ -45,7 +45,7 @@ class KhidmahController extends Controller
             // Urut nomor asrama (1,2,10)
             ->orderBy('asramas.no_urut')
 
-            ->orderBy('kepalakamars.nama')
+            ->orderBy('santris.nama')
             ->with('asrama')
             ->get();
 
@@ -240,14 +240,14 @@ class KhidmahController extends Controller
         // ===============================
         // AMBIL PETUGAS PUSAT (FIX)
         // ===============================
-        $petugas = Kepalakamar::query()
-            ->join('asramas', 'asramas.id', '=', 'kepalakamars.asrama_id')
+        $petugas = Santri::query()
+            ->join('asramas', 'asramas.id', '=', 'santris.asrama_id')
             ->join('daerahs', 'daerahs.id', '=', 'asramas.daerah_id')
             ->where('daerahs.wilayah', 'Pusat')
-            ->whereIn('kepalakamars.jabatan', ['Kepala Kamar', 'Wakil Kamar'])
+            ->whereIn('santris.jabatan', ['Kepala Kamar', 'Wakil Kamar'])
 
             ->select(
-                'kepalakamars.*',
+                'santris.*',
                 \Illuminate\Support\Facades\DB::raw("CONCAT(daerahs.kode_daerah, '.', asramas.no_urut) as kode_asrama")
             )
 
@@ -260,7 +260,7 @@ class KhidmahController extends Controller
             ")
             ->orderBy('daerahs.kode_daerah')
             ->orderBy('asramas.no_urut')
-            ->orderBy('kepalakamars.nama')
+            ->orderBy('santris.nama')
             ->get();
 
         // ===============================

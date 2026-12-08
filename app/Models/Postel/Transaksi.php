@@ -2,7 +2,7 @@
 
 namespace App\Models\Postel;
 
-use App\Models\Kepalakamar;
+use App\Models\Santri;
 use Illuminate\Database\Eloquent\Model;
 
 class Transaksi extends Model
@@ -14,6 +14,6 @@ class Transaksi extends Model
     // Relasi: satu Asrama memiliki banyak KepalaKamar
     public function kepalakamar()
     {
-        return $this->belongsTo(Kepalakamar::class);
+        return $this->belongsTo(Santri::class, 'santri_id');
     }
 }

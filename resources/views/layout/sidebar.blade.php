@@ -24,6 +24,30 @@
 		<link href="{{ asset('assets/plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css" />
 		<link href="{{ asset('assets/css/style.bundle.css') }}" rel="stylesheet" type="text/css" />
 		<!--end::Global Stylesheets Bundle-->
+		<style>
+			/* Penyeragaman dan responsivitas header kartu bertabel */
+			.card-header { flex-wrap: wrap; }
+			.card-header .card-title { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-bottom: 0; }
+			.card-header .card-title.flex-column { align-items: flex-start; }
+			.card-header .card-toolbar { flex-wrap: wrap; }
+			.card-header .card-toolbar > form { margin-bottom: 0; }
+			.card-header .select2-container { max-width: 100%; }
+			.min-w-0 { min-width: 0; }
+
+			@media (max-width: 767.98px) {
+				.card-header { align-items: stretch !important; }
+				.card-header .card-title,
+				.card-header .card-toolbar { width: 100%; }
+				.card-header .card-toolbar { justify-content: flex-start !important; }
+				.card-header .card-toolbar > div,
+				.card-header .card-toolbar > form,
+				.card-header .card-toolbar > form > div { width: 100%; }
+				.card-header .form-control,
+				.card-header .form-select,
+				.card-header .select2-container { width: 100% !important; max-width: 100%; }
+				.card-header .card-toolbar .btn:not(.btn-icon) { flex: 1 1 auto; }
+			}
+		</style>
 		<script>// Frame-busting to prevent site from being loaded within a frame without permission (click-jacking) if (window.top != window.self) { window.top.location.replace(window.self.location.href); }</script>
 	</head>
 	<!--end::Head-->
@@ -69,7 +93,7 @@
                                     @php
                                         $hari = Carbon\Carbon::now()->isoFormat('dddd, D MMMM Y');
                                     @endphp
-                                    <span class="badge py-3 px-4 fs-7 badge-light-primary">
+                                    <span class="badge py-3 px-4 fs-7 badge-light-primary d-none d-md-inline-flex align-items-center">
 										<span class="bullet bullet-dot bg-primary h-6px w-6px animation-blink me-2"></span>
 										<label class="">{{ $hari }} - </label>
                                         <label id="clock" class="ms-1">Memuat...</label>

@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Kegiatan;
 use App\Models\Presensi;
-use App\Models\Kepalakamar;
+use App\Models\Santri;
 use Illuminate\Http\Request;
 
 class PresensiController extends Controller
@@ -33,7 +33,7 @@ class PresensiController extends Controller
         $kegiatan = Kegiatan::findOrFail($id);
         $now = now();
 
-        $kepalakamar = Kepalakamar::where('nokartu', $request->nokartu)->first();
+        $kepalakamar = Santri::where('nokartu', $request->nokartu)->first();
 
         // 🔐 Validasi NIS berdasarkan peserta kegiatan
         if ($kegiatan->peserta === 'Kepala Kamar') {

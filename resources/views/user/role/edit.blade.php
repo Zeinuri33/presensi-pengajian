@@ -30,10 +30,10 @@
                             <span class="card-label fw-bold text-gray-900">Edit Akses</span>
                             <span class="text-gray-500 mt-1 fw-semibold fs-6">pada role {{ $role->name }}</span>
                         </h3>
-                        <div class="card-toolbar flex-row-fluid justify-content-end gap-5">
+                        <div class="card-toolbar flex-row-fluid justify-content-end gap-2 gap-lg-3 flex-wrap">
                             <!--begin::Add product-->
-                            <a class="btn btn-light-primary" data-bs-toggle="modal" data-bs-target="#kt_modal_akses"><i class="ki-outline ki-message-add fs-2"></i>Tambah Akses</a>
-                            <button type="submit" class="btn btn-primary"></i>Simpan</button>
+                            <a class="btn btn-sm btn-light-primary" data-bs-toggle="modal" data-bs-target="#kt_modal_akses"><i class="ki-outline ki-message-add fs-2"></i>Tambah Akses</a>
+                            <button type="submit" class="btn btn-sm btn-primary"></i>Simpan</button>
                             <!--end::Add product-->
                         </div>
                     </div>

@@ -34,6 +34,6 @@ class Asrama extends Model
     // Relasi: satu Asrama memiliki banyak KepalaKamar
     public function kepalakamar()
     {
-        return $this->hasMany(Kepalakamar::class);
+        return $this->hasMany(Santri::class);
     }
 }

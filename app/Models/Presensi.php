@@ -18,6 +18,6 @@ class Presensi extends Model
 
     public function kepalakamar()
     {
-        return $this->belongsTo(Kepalakamar::class, 'nokartu', 'nokartu');
+        return $this->belongsTo(Santri::class, 'nokartu', 'nokartu');
     }
 }

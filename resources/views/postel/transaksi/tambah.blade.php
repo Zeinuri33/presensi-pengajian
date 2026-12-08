@@ -25,7 +25,7 @@
                         <div class="text-muted fw-semibold fs-5">{{ $kepalakamar->nama }} - {{ $kepalakamar->jabatan === 'Wakil Kamar' ? 'Wakil Kepala Kamar' : $kepalakamar->jabatan }} Asrama {{ $kepalakamar->asrama->kode }}</div>
                         <!--end::Title-->
                     </div>
-                    <input type="hidden" name="kepalakamar_id" value="{{ $kepalakamar->id }}">
+                    <input type="hidden" name="santri_id" value="{{ $kepalakamar->id }}">
                     <!--end::Heading-->
                     <div class="row">
                         <!-- Durasi -->

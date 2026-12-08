@@ -10,10 +10,10 @@ class Izin extends Model
     //
     use HasFactory;
 
-    protected $fillable = ['kepalakamar_id', 'tanggal', 'keterangan'];
+    protected $fillable = ['santri_id', 'tanggal', 'keterangan'];
 
     public function kepalakamar()
     {
-        return $this->belongsTo(Kepalakamar::class);
+        return $this->belongsTo(Santri::class, 'santri_id');
     }
 }

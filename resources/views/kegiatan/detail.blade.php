@@ -5,36 +5,36 @@
 <div class="card mb-5 mb-xxl-8">
 	<div class="card-body pt-9 pb-0">
 		<!--begin::Details-->
-		<div class="d-flex flex-wrap flex-sm-nowrap">
+		<div class="d-flex flex-wrap flex-lg-nowrap gap-5 gap-lg-8">
 			<!--begin::Info-->
-			<div class="flex-grow-1">
+			<div class="flex-grow-1 min-w-0">
 				<!--begin::Title-->
 				<div class="d-flex justify-content-between align-items-start flex-wrap mb-2">
 					<!--begin::User-->
 					<div class="d-flex flex-column">
 						<!--begin::Name-->
 						<div class="d-flex align-items-center mb-2">
-							<div class="text-success fs-2 fw-bold me-1">{{ $kegiatan->kegiatan }}</div>
+							<div class="text-success fs-2 fw-bold me-1 text-break">{{ $kegiatan->kegiatan }}</div>
 						</div>
 						<!--end::Name-->
 						<!--begin::Info-->
-						<div class="d-flex flex-wrap fw-semibold fs-6 mb-4 pe-2">
-							<div class="d-flex align-items-center text-gray-800 me-5 mb-2">
-							    <i class="ki-outline ki-profile-circle fs-4 me-1"></i>{{ $kegiatan->peserta }} {{ $kegiatan->lingkup }}
+						<div class="d-flex flex-wrap fw-semibold fs-6 mb-4 gap-2 gap-md-4">
+							<div class="d-flex align-items-start text-gray-800">
+							    <i class="ki-outline ki-profile-circle fs-4 me-1"></i><span>{{ $kegiatan->peserta }} {{ $kegiatan->lingkup }}</span>
                             </div>
-							<div class="d-flex align-items-center text-gray-800 me-5 mb-2">
-							    <i class="ki-outline ki-geolocation fs-4 me-1"></i>{{ $kegiatan->tempat }}
+							<div class="d-flex align-items-start text-gray-800">
+							    <i class="ki-outline ki-geolocation fs-4 me-1"></i><span>{{ $kegiatan->tempat }}</span>
                             </div>
-							<div class="d-flex align-items-center text-gray-800 me-5 mb-2">
-							    <i class="ki-outline ki-calendar fs-4 me-1"></i>{{ Carbon\Carbon::parse($kegiatan->tanggal)->translatedFormat('l, d F Y') }} - {{ $kegiatan->waktu }}
+							<div class="d-flex align-items-start text-gray-800">
+							    <i class="ki-outline ki-calendar fs-4 me-1"></i><span>{{ Carbon\Carbon::parse($kegiatan->tanggal)->translatedFormat('l, d F Y') }} - {{ $kegiatan->waktu }}</span>
                             </div>
 						</div>
 						<!--end::Info-->
 					</div>
 					<!--end::User-->
                     @can('kegiatan-cetak')
-                    <form method="GET" action="{{ route('kegiatan.cetak', $kegiatan->id) }}" class="d-flex flex-wrap align-items-end gap-3 mb-5 w-25" onsubmit="return validateCetakForm(this)">
-                        <div class="flex-grow-1">
+                    <form method="GET" action="{{ route('kegiatan.cetak', $kegiatan->id) }}" class="d-flex flex-column gap-2 mb-5 w-100 w-lg-25 flex-shrink-0" onsubmit="return validateCetakForm(this)">
+                        <div>
                             <select name="daerah" class="form-select form-select-sm" data-control="select2" data-hide-search="false" data-placeholder="Pilih Daerah">
                                 <option value="">Semua</option>
                                 @foreach($daerahList as $daerah)
@@ -46,7 +46,7 @@
                         </div>
 
                         @if($kegiatan->peserta === 'Kepala dan Wakil')
-                            <div class="flex-grow-1">
+                            <div>
                                 <select name="jabatan" class="form-select form-select-sm" data-control="select2" data-hide-search="true" data-placeholder="Pilih Jabatan">
                                     <option value="">Semua</option>
                                     @foreach($filterableJabatan as $jabatan)
@@ -61,7 +61,7 @@
                         @endif
 
                         <div>
-                            <button class="btn btn-light-primary btn-sm" type="submit" target="_blank">
+                            <button class="btn btn-light-primary btn-sm w-100" type="submit" target="_blank">
                                 <i class="ki-outline ki-printer fs-3"></i> Cetak PDF
                             </button>
                         </div>
@@ -72,13 +72,13 @@
 				</div>
 				<!--end::Title-->
 				<!--begin::Stats-->
-				<div class="d-flex flex-wrap flex-stack">
+				<div class="d-flex flex-wrap flex-stack gap-4">
 					<!--begin::Wrapper-->
-					<div class="d-flex flex-column flex-grow-1 pe-8">
+					<div class="d-flex flex-column flex-grow-1 pe-0 pe-lg-8">
 						<!--begin::Stats-->
-						<div class="d-flex flex-wrap mb-8">
+						<div class="d-flex flex-wrap gap-3 mb-5">
 							<!--begin::Stat-->
-							<div class="border border-gray-300 border-dashed rounded min-w-125px py-3 px-4 me-6 mb-3">
+							<div class="border border-gray-300 border-dashed rounded min-w-125px py-3 px-4 flex-grow-1">
                                 <!--begin::Label-->
 								<div class="fw-semibold fs-7 text-gray-900">Jumlah Keseluruhan<br>Peserta</div>
 								<!--end::Label-->
@@ -91,9 +91,9 @@
 							</div>
 							<!--end::Stat-->
 							<!--begin::Stat Group-->
-                            <div class="d-flex flex-wrap">
+                            <div class="d-flex flex-wrap gap-3 flex-grow-1">
                                 <!-- Kepala Kamar Hadir -->
-                                <div class="border border-gray-300 border-dashed rounded min-w-125px py-3 px-4 me-6 mb-3">
+                                <div class="border border-gray-300 border-dashed rounded min-w-125px py-3 px-4 flex-grow-1">
                                     <div class="fw-semibold fs-7 text-gray-900">Kepala Kamar<br>Hadir</div>
                                     <div class="d-flex align-items-center">
                                         <i class="ki-outline ki-tablet-ok fs-3 text-success me-2"></i>
@@ -104,7 +104,7 @@
                                 </div>
 
                                 <!-- Kepala Kamar Tidak Hadir -->
-                                <div class="border border-gray-300 border-dashed rounded min-w-125px py-3 px-4 me-6 mb-3">
+                                <div class="border border-gray-300 border-dashed rounded min-w-125px py-3 px-4 flex-grow-1">
                                     <div class="fw-semibold fs-7 text-gray-900">Kepala Kamar<br>Tidak Hadir</div>
                                     <div class="d-flex align-items-center">
                                         <i class="ki-outline ki-tablet-delete fs-3 text-danger me-2"></i>
@@ -115,7 +115,7 @@
                                 </div>
 
                                 <!-- Wakil Kamar Hadir -->
-                                <div class="border border-gray-300 border-dashed rounded min-w-125px py-3 px-4 me-6 mb-3">
+                                <div class="border border-gray-300 border-dashed rounded min-w-125px py-3 px-4 flex-grow-1">
                                     <div class="fw-semibold fs-7 text-gray-900">Wakil Kepala Kamar<br>Hadir</div>
                                     <div class="d-flex align-items-center">
                                         <i class="ki-outline ki-tablet-ok fs-3 text-success me-2"></i>
@@ -126,7 +126,7 @@
                                 </div>
 
                                 <!-- Wakil Kamar Tidak Hadir -->
-                                <div class="border border-gray-300 border-dashed rounded min-w-125px py-3 px-4 me-6 mb-3">
+                                <div class="border border-gray-300 border-dashed rounded min-w-125px py-3 px-4 flex-grow-1">
                                     <div class="fw-semibold fs-7 text-gray-900">Wakil Kepala Kamar<br>Tidak Hadir</div>
                                     <div class="d-flex align-items-center">
                                         <i class="ki-outline ki-tablet-delete fs-3 text-danger me-2"></i>
@@ -143,12 +143,12 @@
 					</div>
 					<!--end::Wrapper-->
 					<!--begin::Progress-->
-					<div class="d-flex align-items-center w-200px w-sm-300px flex-column mt-3">
+					<div class="d-flex align-items-center w-100 w-sm-300px flex-column mt-0 mt-sm-3">
 						<div class="d-flex justify-content-between w-100 mt-auto mb-2">
 							<span class="fw-semibold fs-6 text-gray-500">Persentase Kehadiran</span>
 							<span class="fw-bold fs-6">{{ $persentase }}%</span>
 						</div>
-						<div class="h-5px mx-3 w-100 bg-light mb-3">
+						<div class="h-5px w-100 bg-light mb-3">
 							<div class="bg-success rounded h-5px" role="progressbar" style="width: {{ $persentase }}%;" aria-valuenow="{{ $persentase }}" aria-valuemin="0" aria-valuemax="100"></div>
 						</div>
 					</div>
@@ -166,11 +166,11 @@
 <!--begin::Products-->
 <div class="card card-flush">
     <!--begin::Card header-->
-    <div class="card-header align-items-center py-5 gap-2 gap-md-5" style="background-image: url('{{ asset('assets/media/ibrahimy/akses1.png') }}'); background-size: cover; background-position: center;">
+    <div class="card-header align-items-center py-5 gap-3 flex-wrap" style="background-image: url('{{ asset('assets/media/ibrahimy/akses1.png') }}'); background-size: cover; background-position: center;">
         <!--begin::Card title-->
         <div class="card-title">
             <!--begin::Search-->
-            <div class="d-flex align-items-center position-relative my-1">
+            <div class="d-flex align-items-center position-relative">
                 <i class="ki-outline ki-magnifier fs-3 position-absolute ms-4"></i>
                 <input type="text" data-kt-ecommerce-product-filter="search" class="form-control form-control-sm w-250px ps-12" placeholder="Cari" />
             </div>
@@ -178,11 +178,11 @@
         </div>
         <!--end::Card title-->
         <!--begin::Card toolbar-->
-		<div class="card-toolbar flex-row-fluid justify-content-end gap-5">
-            <form method="GET" action="{{ route('kegiatan.detail', $kegiatan->id) }}" class="d-flex flex-wrap align-items-end gap-3 mb-5">
+		<div class="card-toolbar flex-row-fluid justify-content-end gap-2 gap-lg-3 flex-wrap">
+            <form method="GET" action="{{ route('kegiatan.detail', $kegiatan->id) }}" class="d-flex flex-wrap align-items-end gap-2 gap-md-3">
                 <div>
-                    <label class="form-label text-white fw-semibold">Daerah:</label>
-                    <select name="daerah" class="form-select form-select-sm" data-control="select2" data-hide-search="false" data-placeholder="Pilih Daerah">
+                    <label class="form-label text-white fw-semibold d-none d-md-block">Daerah:</label>
+                    <select name="daerah" class="form-select form-select-sm w-200px" data-control="select2" data-hide-search="false" data-placeholder="Pilih Daerah">
                         <option value="">Semua</option>
                         @foreach($daerahList as $daerah)
                             <option value="{{ $daerah }}" {{ request('daerah') == $daerah ? 'selected' : '' }}>{{ $daerah }}</option>
@@ -192,8 +192,8 @@
 
                 @if($kegiatan->peserta === 'Kepala dan Wakil')
                     <div>
-                        <label class="form-label text-white fw-semibold">Jabatan:</label>
-                        <select name="jabatan" class="form-select form-select-sm" data-control="select2" data-hide-search="true" data-placeholder="Pilih Jabatan">
+                        <label class="form-label text-white fw-semibold d-none d-md-block">Jabatan:</label>
+                        <select name="jabatan" class="form-select form-select-sm w-200px" data-control="select2" data-hide-search="true" data-placeholder="Pilih Jabatan">
                             <option value="">Semua</option>
                             @foreach($filterableJabatan as $jabatan)
                                 <option value="{{ $jabatan }}" {{ request('jabatan') == $jabatan ? 'selected' : '' }}>
@@ -207,15 +207,15 @@
                 @endif
 
                 <div>
-                    <label class="form-label fw-semibold text-white">Status:</label>
-                    <select name="status" class="form-select form-select-sm" data-control="select2" data-hide-search="true" data-placeholder="Pilih Status">
+                    <label class="form-label fw-semibold text-white d-none d-md-block">Status:</label>
+                    <select name="status" class="form-select form-select-sm w-200px" data-control="select2" data-hide-search="true" data-placeholder="Pilih Status">
                         <option value="">Semua</option>
                         <option value="Hadir" {{ request('status') == 'Hadir' ? 'selected' : '' }}>Hadir</option>
                         <option value="Tidak Hadir" {{ request('status') == 'Tidak Hadir' ? 'selected' : '' }}>Tidak Hadir</option>
                     </select>
                 </div>
 
-                <div class="d-flex gap-2">
+                <div class="d-flex gap-2 flex-grow-1 flex-md-grow-0">
                     <button class="btn btn-light-success btn-sm" type="submit">
                         <i class="ki-outline ki-filter fs-3 me-1"></i> Filter
                     </button>

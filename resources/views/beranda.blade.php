@@ -88,7 +88,7 @@
             <div class="card-body p-6">
                 <div class="d-flex justify-content-between align-items-start mb-4">
                     <div>
-                        <div class="text-muted fw-semibold fs-7 text-uppercase">Total Petugas</div>
+                        <div class="text-muted fw-semibold fs-7 text-uppercase">Total Umana'</div>
                         <div class="fs-2hx fw-bold text-gray-800 mt-2">{{ number_format($totalPetugas) }}</div>
                     </div>
                     <div class="rounded-circle bg-light-info d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">

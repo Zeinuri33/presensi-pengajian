@@ -4,7 +4,7 @@
 <!--begin::Products-->
 <div class="card card-flush">
     <!--begin::Card header-->
-    <div class="card-header align-items-center py-5 gap-2 gap-md-5" style="background-image: url('{{ asset('assets/media/ibrahimy/akses.png') }}'); background-size: cover; background-position: center; background-color: rgba(0,0,0,0.3); background-blend-mode: darken; color: white;">
+    <div class="card-header align-items-center py-5 gap-3 flex-wrap" style="background-image: url('{{ asset('assets/media/ibrahimy/akses.png') }}'); background-size: cover; background-position: center; background-color: rgba(0,0,0,0.3); background-blend-mode: darken; color: white;">
         <!--begin::Card title-->
         <h3 class="card-title align-items-start flex-column">
             @if(Route::is('absen.kepala'))
@@ -16,7 +16,7 @@
         </h3>
         <!--end::Card title-->
         <!--begin::Card toolbar-->
-        <div class="card-toolbar flex-row-fluid justify-content-end gap-3">
+        <div class="card-toolbar flex-row-fluid justify-content-end gap-2 gap-lg-3 flex-wrap">
             <div class="d-flex align-items-center position-relative">
                 <i class="ki-outline ki-magnifier fs-3 position-absolute ms-4"></i>
                 @if(Route::is('absen.kepala'))
@@ -26,11 +26,11 @@
                 @endif
             </div>
             <!--begin::Add product-->
-            <form method="GET" class="row">
-                <div class="col-auto">
-                    <input type="date" name="tanggal" class="form-control form-control-sm" value="{{ $tanggal }}">
+            <form method="GET" class="d-flex flex-wrap align-items-center gap-2">
+                <div>
+                    <input type="date" name="tanggal" class="form-control form-control-sm w-150px" value="{{ $tanggal }}">
                 </div>
-                <div class="col-auto">
+                <div>
                     <button type="submit" class="btn btn-sm btn-primary">Filter</button>
                 </div>
             </form>

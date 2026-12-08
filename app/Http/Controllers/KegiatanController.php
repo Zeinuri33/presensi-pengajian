@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Kegiatan;
 use App\Models\Daerah;
 use App\Models\Presensi;
-use App\Models\Kepalakamar;
+use App\Models\Santri;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -22,13 +22,13 @@ class KegiatanController extends Controller
             // QUERY DASAR PESERTA
             // =========================
             if ($item->peserta === 'Kepala Kamar') {
-                $pesertaQuery = Kepalakamar::where('jabatan', 'Kepala Kamar');
+                $pesertaQuery = Santri::where('jabatan', 'Kepala Kamar');
             } elseif ($item->peserta === 'Wakil Kamar') {
-                $pesertaQuery = Kepalakamar::where('jabatan', 'Wakil Kamar');
+                $pesertaQuery = Santri::where('jabatan', 'Wakil Kamar');
             } elseif ($item->peserta === 'Kepala dan Wakil') {
-                $pesertaQuery = Kepalakamar::query();
+                $pesertaQuery = Santri::query();
             } else {
-                $pesertaQuery = Kepalakamar::whereNull('id');
+                $pesertaQuery = Santri::whereNull('id');
             }
 
             // =========================
@@ -105,16 +105,16 @@ class KegiatanController extends Controller
 
     // Tentukan peserta utama sesuai kegiatan
     if ($kegiatan->peserta === 'Kepala Kamar') {
-        $pesertaQuery = KepalaKamar::where('jabatan', 'Kepala Kamar');
+        $pesertaQuery = Santri::where('jabatan', 'Kepala Kamar');
         $filterableJabatan = ['Kepala Kamar'];
     } elseif ($kegiatan->peserta === 'Wakil Kamar') {
-        $pesertaQuery = KepalaKamar::where('jabatan', 'Wakil Kamar');
+        $pesertaQuery = Santri::where('jabatan', 'Wakil Kamar');
         $filterableJabatan = ['Wakil Kamar'];
     } elseif ($kegiatan->peserta === 'Kepala dan Wakil') {
-        $pesertaQuery = KepalaKamar::query();
+        $pesertaQuery = Santri::query();
         $filterableJabatan = ['Kepala Kamar', 'Wakil Kamar'];
     } else {
-        $pesertaQuery = KepalaKamar::whereNull('id');
+        $pesertaQuery = Santri::whereNull('id');
         $filterableJabatan = [];
     }
 
@@ -219,11 +219,11 @@ class KegiatanController extends Controller
 
         // Query peserta berdasarkan jenis kegiatan
         if ($kegiatan->peserta === 'Kepala Kamar') {
-            $pesertaQuery = Kepalakamar::where('jabatan', 'Kepala Kamar');
+            $pesertaQuery = Santri::where('jabatan', 'Kepala Kamar');
         } elseif ($kegiatan->peserta === 'Wakil Kamar') {
-            $pesertaQuery = Kepalakamar::where('jabatan', 'Wakil Kamar');
+            $pesertaQuery = Santri::where('jabatan', 'Wakil Kamar');
         } else {
-            $pesertaQuery = Kepalakamar::query();
+            $pesertaQuery = Santri::query();
         }
 
         // Filter berdasarkan daerah

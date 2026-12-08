@@ -5,12 +5,12 @@
 <!--begin::Chart widget 20-->
 <div class="card card-flush mb-5 mb-lg-10">
 	<!--begin::Header-->
-	<div class="card-header py-5">
+	<div class="card-header py-5 gap-3 flex-wrap">
 		<!--begin::Title-->
 		<h3 class="card-title fw-bold text-gray-800">Rekap Pendapatan Wartel Kepala/Wakil Kepala Kamar</h3>
 		<!--end::Title-->
 		<!--begin::Toolbar-->
-		<div class="card-toolbar">
+		<div class="card-toolbar flex-wrap gap-2">
 			<!--begin::Daterangepicker(defined in src/js/layout/app.js)-->
 			<div class="btn btn-sm btn-light d-flex align-items-center px-4">
                 {{ \Carbon\Carbon::createFromFormat('Y-m', $bulan)->translatedFormat('F Y') }}
@@ -65,11 +65,11 @@
 <!--begin::Products-->
 <div class="card card-flush">
     <!--begin::Card header-->
-    <div class="card-header align-items-center py-5 gap-2 gap-md-5" style="background-image: url('{{ asset('assets/media/ibrahimy/akses.png') }}'); background-size: cover; background-position: center;">
+    <div class="card-header align-items-center py-5 gap-3 flex-wrap" style="background-image: url('{{ asset('assets/media/ibrahimy/akses.png') }}'); background-size: cover; background-position: center;">
         <!--begin::Card title-->
         <div class="card-title">
             <!--begin::Search-->
-            <div class="d-flex align-items-center position-relative my-1">
+            <div class="d-flex align-items-center position-relative">
                 <i class="ki-outline ki-magnifier fs-3 position-absolute ms-4"></i>
                 <input type="text" data-kt-ecommerce-product-filter="search" class="form-control form-control-sm w-250px ps-12" placeholder="Cari" />
             </div>
@@ -77,7 +77,7 @@
         </div>
         <!--end::Card title-->
         <!--begin::Card toolbar-->
-        <div class="card-toolbar flex-row-fluid justify-content-end gap-5">
+        <div class="card-toolbar flex-row-fluid justify-content-end gap-2 gap-lg-3 flex-wrap">
             <form method="GET"
                 action="{{ route('postel-transaksi.index') }}"
                 class="d-flex flex-wrap align-items-end gap-3">
@@ -86,7 +86,7 @@
                     <input
                         type="month"
                         name="bulan"
-                        class="form-control form-control-sm"
+                        class="form-control form-control-sm w-150px"
                         value="{{ request('bulan', now()->format('Y-m')) }}">
                 </div>
 

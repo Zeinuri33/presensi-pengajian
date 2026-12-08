@@ -4,7 +4,7 @@
 <!--begin::Products-->
 <div class="card card-flush">
     <!--begin::Card header-->
-    <div class="card-header align-items-center py-5 gap-2 gap-md-5" style="background-image: url('{{ asset('assets/media/ibrahimy/akses.png') }}'); background-size: cover; background-position: center; background-color: rgba(0,0,0,0.3); background-blend-mode: darken; color: white;">
+    <div class="card-header align-items-center py-5 gap-3 flex-wrap" style="background-image: url('{{ asset('assets/media/ibrahimy/akses.png') }}'); background-size: cover; background-position: center; background-color: rgba(0,0,0,0.3); background-blend-mode: darken; color: white;">
         <!--begin::Card title-->
         <h3 class="card-title align-items-start flex-column">
             <span class="card-label fw-bold text-white">List Kepala Kamar dan Wakil Kepala Kamar yg Aktif</span>
@@ -12,15 +12,15 @@
         </h3>
         <!--end::Card title-->
         <!--begin::Card toolbar-->
-        <div class="card-toolbar flex-row-fluid justify-content-end gap-3">
+        <div class="card-toolbar flex-row-fluid justify-content-end gap-2 gap-lg-3 flex-wrap">
             <div class="d-flex align-items-center position-relative">
                 <i class="ki-outline ki-magnifier fs-3 position-absolute ms-4"></i>
                 <input type="text" data-kt-ecommerce-product-filter="search" class="form-control form-control-sm w-250px ps-12" placeholder="Cari Kepala Kamar" />
             </div>
             <!--begin::Add product-->
-            <form method="GET" class="row g-2">
-                <div class="col-auto">
-                    <select name="semester_id" class="form-select form-select-sm" data-control="select2" data-hide-search="true" data-placeholder="Pilih Semester">
+            <form method="GET" class="d-flex flex-wrap align-items-center gap-2">
+                <div>
+                    <select name="semester_id" class="form-select form-select-sm w-200px" data-control="select2" data-hide-search="true" data-placeholder="Pilih Semester">
                         @foreach($semesters as $s)
                             <option value="{{ $s->id }}" {{ $semester->id == $s->id ? 'selected' : '' }}>
                                 Semester {{ $s->semester }} - {{ $s->tapel }}
@@ -28,18 +28,26 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-auto">
-                    <select name="filter" class="form-select form-select-sm" data-control="select2" data-hide-search="true">
+                <div>
+                    <select name="filter" class="form-select form-select-sm w-200px" data-control="select2" data-hide-search="true">
                         <option value="hadir" {{ request('filter','hadir') == 'hadir' ? 'selected' : '' }}>Yang Aktif</option>
                         <option value="all" {{ request('filter') == 'all' ? 'selected' : '' }}>Semua</option>
                     </select>
                 </div>
-                <div class="col-auto">
+                <div>
+                    <select name="daerah" class="form-select form-select-sm w-200px" data-control="select2" data-hide-search="true" data-placeholder="Pilih Daerah">
+                        <option value="">Semua Daerah</option>
+                        @foreach($daerahList as $d)
+                            <option value="{{ $d }}" {{ request('daerah') == $d ? 'selected' : '' }}>{{ $d }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
                     <button type="submit" class="btn btn-sm btn-primary">Filter</button>
                 </div>
             </form>
 
-            <a href="{{ route('absensi.ket.cetak') }}" target="_blank" type="button" class="btn btn-sm btn-light-primary">
+            <a href="{{ route('absensi.ket.cetak', ['semester_id' => $semester->id, 'filter' => request('filter', 'hadir'), 'daerah' => request('daerah')]) }}" target="_blank" class="btn btn-sm btn-light-primary">
                 <i class="ki-outline ki-file-up fs-2"></i>Cetak
             </a>
             <!--end::Add product-->

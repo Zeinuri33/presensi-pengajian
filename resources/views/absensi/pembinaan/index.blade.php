@@ -4,11 +4,11 @@
 <!--begin::Products-->
 <div class="card card-flush">
     <!--begin::Card header-->
-    <div class="card-header align-items-center py-5 gap-2 gap-md-5" style="background-image: url('{{ asset('assets/media/ibrahimy/akses.png') }}'); background-size: cover; background-position: center; background-color: rgba(0,0,0,0.3); background-blend-mode: darken; color: white;">
+    <div class="card-header align-items-center py-5 gap-3 flex-wrap" style="background-image: url('{{ asset('assets/media/ibrahimy/akses.png') }}'); background-size: cover; background-position: center; background-color: rgba(0,0,0,0.3); background-blend-mode: darken; color: white;">
         <!--begin::Card title-->
         <div class="card-title">
             <!--begin::Search-->
-            <div class="d-flex align-items-center position-relative my-1">
+            <div class="d-flex align-items-center position-relative">
                 <i class="ki-outline ki-magnifier fs-3 position-absolute ms-4"></i>
                 <input type="text" data-kt-ecommerce-product-filter="search" class="form-control form-control-sm w-250px ps-12" placeholder="Cari Pembinaan" />
             </div>
@@ -16,10 +16,10 @@
         </div>
         <!--end::Card title-->
         <!--begin::Card toolbar-->
-        <div class="card-toolbar flex-row-fluid justify-content-end gap-5">
+        <div class="card-toolbar flex-row-fluid justify-content-end gap-2 gap-lg-3 flex-wrap">
             {{-- <div class="w-100 mw-150px">
                 <!--begin::Select2-->
-                <select class="form-select" data-control="select2" data-hide-search="true" data-placeholder="Jabatan" data-kt-ecommerce-product-filter="status">
+                <select class="form-select form-select-sm w-200px" data-control="select2" data-hide-search="true" data-placeholder="Jabatan" data-kt-ecommerce-product-filter="status">
                     <option></option>   
                     <option value="all">Semua</option>
                     <option value="Kepala Kamar">Kepala Kamar</option>
@@ -29,11 +29,11 @@
             </div> --}}
             <!--begin::Add product-->
             
-            <form method="GET" class="row">
-                <div class="col-auto">
-                    <input type="date" name="tanggal" class="form-control form-control-sm" value="{{ $tanggal }}">
+            <form method="GET" class="d-flex flex-wrap align-items-center gap-2">
+                <div>
+                    <input type="date" name="tanggal" class="form-control form-control-sm w-150px" value="{{ $tanggal }}">
                 </div>
-                <div class="col-auto">
+                <div>
                     <button type="submit" class="btn btn-sm btn-primary">Filter</button>
                 </div>
             </form>

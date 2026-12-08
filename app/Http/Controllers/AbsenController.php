@@ -8,7 +8,7 @@ use App\Models\Daerah;
 use App\Models\Harilibur;
 use App\Models\Izin;
 use App\Models\Kegiatan;
-use App\Models\Kepalakamar;
+use App\Models\Santri;
 use App\Models\Kunjungan;
 use App\Models\Pembinaan;
 use App\Models\Semester;
@@ -31,7 +31,7 @@ class AbsenController extends Controller
             ]);
 
         $sekarang = Carbon::now();
-        $totalPetugas = Kepalakamar::query()
+        $totalPetugas = Santri::query()
             ->whereIn('jabatan', ['Kepala Kamar', 'Wakil Kamar'])
             ->count();
 
@@ -100,8 +100,8 @@ class AbsenController extends Controller
         $daerahPusat = Daerah::where('wilayah', 'Pusat')->count();
         $daerahCabang = Daerah::where('wilayah', 'Cabang')->count();
 
-        $totalKepala = Kepalakamar::where('jabatan', 'Kepala Kamar')->count();
-        $totalWakil = Kepalakamar::where('jabatan', 'Wakil Kamar')->count();
+        $totalKepala = Santri::where('jabatan', 'Kepala Kamar')->count();
+        $totalWakil = Santri::where('jabatan', 'Wakil Kamar')->count();
 
         $asramaTanpaKepala = Asrama::query()
             ->whereDoesntHave('kepalakamar', fn ($query) => $query->where('jabatan', 'Kepala Kamar'))
@@ -261,7 +261,7 @@ class AbsenController extends Controller
             'nokartu' => 'required|numeric'
         ]);
 
-        $kepalakamar = Kepalakamar::where('nokartu', $request->nokartu)->first();
+        $kepalakamar = Santri::where('nokartu', $request->nokartu)->first();
 
         if (!$kepalakamar) {
             return back()->with('error', 'KTS tidak terdaftar sebagai kepala kamar atau wakil kepala kamar .');
@@ -295,7 +295,7 @@ class AbsenController extends Controller
 
 
         // Cek apakah sudah absen hari ini
-        $sudahAbsen = Absen::where('kepalakamar_id', $kepalakamar->id)
+        $sudahAbsen = Absen::where('santri_id', $kepalakamar->id)
             ->whereDate('tanggal', $tanggalHariIni)
             ->exists();
 
@@ -304,7 +304,7 @@ class AbsenController extends Controller
         }
 
         // Cek apakah ada izin hari ini
-        $adaIzin = Izin::where('kepalakamar_id', $kepalakamar->id)
+        $adaIzin = Izin::where('santri_id', $kepalakamar->id)
             ->whereDate('tanggal', $tanggalHariIni)
             ->exists();
 
@@ -314,7 +314,7 @@ class AbsenController extends Controller
 
         // Simpan absen
         Absen::create([
-            'kepalakamar_id' => $kepalakamar->id,
+            'santri_id' => $kepalakamar->id,
             'tanggal' => $tanggalHariIni,
             'jam' => $now->format('H:i:s'),
         ]);
@@ -332,7 +332,7 @@ class AbsenController extends Controller
         ]);
 
         // Cari berdasarkan NIS atau No Kartu
-        $kepalakamar = Kepalakamar::where('nokartu', $request->identitas)
+        $kepalakamar = Santri::where('nokartu', $request->identitas)
             ->orWhere('nis', $request->identitas)
             ->first();
 
@@ -344,7 +344,7 @@ class AbsenController extends Controller
         $jam = $request->jam;
 
         // Cek apakah sudah pernah absen
-        $sudahAbsen = Absen::where('kepalakamar_id', $kepalakamar->id)
+        $sudahAbsen = Absen::where('santri_id', $kepalakamar->id)
             ->whereDate('tanggal', $tanggal)
             ->exists();
 
@@ -354,7 +354,7 @@ class AbsenController extends Controller
 
         // Simpan absen
         Absen::create([
-            'kepalakamar_id' => $kepalakamar->id,
+            'santri_id' => $kepalakamar->id,
             'tanggal' => $tanggal,
             'jam' => $jam,
         ]);
@@ -411,11 +411,11 @@ class AbsenController extends Controller
         }
 
         // ✅ Ambil ID yang sudah absen atau izin
-        $absenIds = Absen::whereDate('tanggal', $tanggal)->pluck('kepalakamar_id');
-        $izinIds = Izin::whereDate('tanggal', $tanggal)->pluck('kepalakamar_id');
+        $absenIds = Absen::whereDate('tanggal', $tanggal)->pluck('santri_id');
+        $izinIds = Izin::whereDate('tanggal', $tanggal)->pluck('santri_id');
 
         // ✅ Ambil yang tidak hadir (tidak absen dan tidak izin)
-        $tidakhadir = Kepalakamar::whereNotIn('id', $absenIds->merge($izinIds))
+        $tidakhadir = Santri::whereNotIn('id', $absenIds->merge($izinIds))
         ->with(['pembinaan' => function ($query) use ($tanggal) {
             $query->whereDate('tanggal', $tanggal);
         }])
@@ -428,10 +428,10 @@ class AbsenController extends Controller
 
     public function tandaiPembinaan(Request $request, $id)
     {
-        $kepala = Kepalakamar::findOrFail($id);
+        $kepala = Santri::findOrFail($id);
 
         Pembinaan::create([
-            'kepalakamar_id' => $kepala->id,
+            'santri_id' => $kepala->id,
             'tanggal' => $request->tanggal
         ]);
 
@@ -447,7 +447,7 @@ class AbsenController extends Controller
             abort(400, 'Bulan tidak valid.');
         }
 
-        $query = Kepalakamar::query();
+        $query = Santri::query();
 
         if ($request->jabatan) {
             $query->where('jabatan', $request->jabatan);
@@ -503,13 +503,13 @@ class AbsenController extends Controller
         }
 
         $kepalaKamar = $query->get()->map(function ($kk) use ($tanggalHari, $tanggalLibur) {
-            $hadirTanggal = Absen::where('kepalakamar_id', $kk->id)
+            $hadirTanggal = Absen::where('santri_id', $kk->id)
                 ->whereIn('tanggal', $tanggalHari)
                 ->pluck('tanggal')
                 ->map(fn($tgl) => Carbon::parse($tgl)->toDateString())
                 ->toArray();
 
-            $izinTanggal = Izin::where('kepalakamar_id', $kk->id)
+            $izinTanggal = Izin::where('santri_id', $kk->id)
                 ->whereIn('tanggal', $tanggalHari)
                 ->pluck('tanggal')
                 ->map(fn($tgl) => Carbon::parse($tgl)->toDateString())
@@ -552,11 +552,11 @@ class AbsenController extends Controller
         });
 
         // Ambil semua data pembinaan
-        $pembinaan = Pembinaan::select('kepalakamar_id', 'tanggal')->get();
+        $pembinaan = Pembinaan::select('santri_id', 'tanggal')->get();
 
         $blokHijau = [];
         foreach ($pembinaan as $item) {
-            $blokHijau[$item->kepalakamar_id][$item->tanggal] = true;
+            $blokHijau[$item->santri_id][$item->tanggal] = true;
         }
 
         $pdf = Pdf::loadView('absensi.rekap.kehadiran', [
@@ -579,7 +579,7 @@ class AbsenController extends Controller
         $tahun = (int) ($request->tahun ?? now()->year);
         $jabatan = $request->jabatan;
 
-        $query = Kepalakamar::query();
+        $query = Santri::query();
 
         if ($jabatan) {
             $query->where('jabatan', $jabatan);
@@ -589,14 +589,14 @@ class AbsenController extends Controller
             $tanggalHari = collect(range(1, Carbon::create($tahun, $bulan)->daysInMonth))
                 ->map(fn($tgl) => Carbon::createFromDate($tahun, $bulan, $tgl)->format('Y-m-d'));
 
-            $hadirTanggal = Absen::where('kepalakamar_id', $kk->id)
+            $hadirTanggal = Absen::where('santri_id', $kk->id)
                 ->whereMonth('tanggal', $bulan)
                 ->whereYear('tanggal', $tahun)
                 ->pluck('tanggal')
                 ->map(fn($tgl) => Carbon::parse($tgl)->toDateString())
                 ->toArray();
 
-            $izinTanggal = Izin::where('kepalakamar_id', $kk->id)
+            $izinTanggal = Izin::where('santri_id', $kk->id)
                 ->whereMonth('tanggal', $bulan)
                 ->whereYear('tanggal', $tahun)
                 ->pluck('tanggal')
@@ -624,7 +624,7 @@ class AbsenController extends Controller
             $jumlahIzin = count(array_intersect($tanggalValid->toArray(), $izinTanggal));
             $jumlahAlpha = $tanggalValid->count() - ($jumlahHadir + $jumlahIzin);
 
-            $jumlahPembinaan = Pembinaan::where('kepalakamar_id', $kk->id)
+            $jumlahPembinaan = Pembinaan::where('santri_id', $kk->id)
                 ->whereMonth('tanggal', $bulan)
                 ->whereYear('tanggal', $tahun)
                 ->count();
@@ -655,11 +655,11 @@ class AbsenController extends Controller
             abort(400, 'Tanggal harus disediakan.');
         }
 
-        $kepala = Kepalakamar::with('asrama')->findOrFail($id);
+        $kepala = Santri::with('asrama')->findOrFail($id);
 
         // Cek kehadiran dan izin
-        $hadir = Absen::where('kepalakamar_id', $id)->whereDate('tanggal', $tanggal)->exists();
-        $izin = Izin::where('kepalakamar_id', $id)->whereDate('tanggal', $tanggal)->exists();
+        $hadir = Absen::where('santri_id', $id)->whereDate('tanggal', $tanggal)->exists();
+        $izin = Izin::where('santri_id', $id)->whereDate('tanggal', $tanggal)->exists();
 
         // Cek libur dan hari tertentu
         $hari = Carbon::parse($tanggal)->dayOfWeek;
@@ -713,30 +713,65 @@ class AbsenController extends Controller
         // Semua semester untuk dropdown
         $semesters = Semester::orderBy('dari_tgl', 'asc')->get();
 
-        // Jika user pilih semester lewat filter
-        if ($request->filled('semester_id')) {
-            $semester = Semester::find($request->semester_id);
-        } else {
-            // Cari semester aktif
-            $semester = Semester::where('dari_tgl', '<=', now())
-                ->where('sampai_tgl', '>=', now())
-                ->first();
-
-            // Jika tidak ada semester aktif → ambil terdekat
-            if (!$semester) {
-                $semester = Semester::orderByRaw("
-                    LEAST(ABS(DATEDIFF(dari_tgl, ?)), ABS(DATEDIFF(sampai_tgl, ?)))
-                ", [now(), now()])
-                ->first();
-            }
-        }
+        $semester = $this->pilihSemester($request);
 
         if (!$semester) {
             return back()->with('error', 'Tidak ada data semester.');
         }
 
+        $dates = $this->tanggalWajib($semester);
+
+        // 3. Ambil kepala kamar + filter sesuai opsi
+        $kepalakamar = Santri::with([
+                'asrama.daerah',
+                'absens' => function ($q) use ($dates) {
+                    $q->whereIn('tanggal', $dates);
+                },
+                'pembinaan' => function ($q) use ($dates) {
+                    $q->whereIn('tanggal', $dates);
+                }
+            ])
+            ->when($request->filled('daerah'), function ($query) use ($request) {
+                $query->whereHas('asrama.daerah', function ($q) use ($request) {
+                    $q->where('nama_daerah', $request->daerah);
+                });
+            })
+            ->get();
+
+        // default filter: hanya yang hadir penuh
+        if ($request->filter !== 'all') {
+            $kepalakamar = $this->filterHadirPenuh($kepalakamar, $dates);
+        }
+
+        $daerahList = Daerah::ordered()->pluck('nama_daerah')->unique()->values();
+
+        return view('absensi.ket.index', compact('kepalakamar', 'semester', 'dates', 'semesters', 'daerahList'));
+    }
+
+    private function pilihSemester(Request $request): ?Semester
+    {
+        if ($request->filled('semester_id')) {
+            return Semester::find($request->semester_id);
+        }
+
+        // Cari semester aktif
+        $semester = Semester::where('dari_tgl', '<=', now())
+            ->where('sampai_tgl', '>=', now())
+            ->first();
+
+        // Jika tidak ada semester aktif → ambil terdekat
+        if ($semester) {
+            return $semester;
+        }
+
+        return Semester::orderByRaw("
+            LEAST(ABS(DATEDIFF(dari_tgl, ?)), ABS(DATEDIFF(sampai_tgl, ?)))
+        ", [now(), now()])->first();
+    }
+
+    private function tanggalWajib(Semester $semester): array
+    {
         // 2. Ambil semua tanggal semester (kecuali libur, Selasa, Jumat)
-        $dates = [];
         $start = Carbon::parse($semester->dari_tgl);
         $end   = Carbon::parse($semester->sampai_tgl);
 
@@ -751,6 +786,7 @@ class AbsenController extends Controller
             }
         }
 
+        $dates = [];
         for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
             $hari = $date->dayOfWeekIso; // 1=Senin ... 7=Minggu
 
@@ -765,131 +801,83 @@ class AbsenController extends Controller
             $dates[] = $date->toDateString();
         }
 
-        // 3. Ambil kepala kamar + filter sesuai opsi
-        $kepalakamar = Kepalakamar::with([
-                'absens' => function ($q) use ($dates) {
-                    $q->whereIn('tanggal', $dates);
-                },
-                'pembinaan' => function ($q) use ($dates) {
-                    $q->whereIn('tanggal', $dates);
-                }
-            ])
-            ->get();
+        return $dates;
+    }
 
-        // default filter: hanya yang hadir penuh
-        if ($request->filter !== 'all') {
-            $kepalakamar = $kepalakamar->filter(function ($kk) use ($dates) {
-                // ambil semua tanggal hadir (✅ absens)
-                $hadirAbsens = $kk->absens->pluck('tanggal')->toArray();
+    private function filterHadirPenuh($kepalakamar, array $dates)
+    {
+        return $kepalakamar->filter(function ($kk) use ($dates) {
+            // ambil semua tanggal hadir (✅ absens)
+            $hadirAbsens = $kk->absens->pluck('tanggal')->toArray();
 
-                // ambil semua tanggal pembinaan (🟦)
-                $hadirPembinaan = $kk->pembinaan->pluck('tanggal')->toArray();
+            // ambil semua tanggal pembinaan (🟦)
+            $hadirPembinaan = $kk->pembinaan->pluck('tanggal')->toArray();
 
-                // gabungkan semua tanggal hadir
-                $totalHadir = collect($hadirAbsens)
-                    ->merge($hadirPembinaan)
-                    ->unique()
-                    ->values()
-                    ->toArray();
+            // gabungkan semua tanggal hadir
+            $totalHadir = collect($hadirAbsens)
+                ->merge($hadirPembinaan)
+                ->unique()
+                ->values()
+                ->toArray();
 
-                // kepala kamar valid hanya jika hadir di semua tanggal wajib
-                return count($totalHadir) === count($dates);
-            });
-        }
-
-        return view('absensi.ket.index', compact('kepalakamar', 'semester', 'dates', 'semesters'));
+            // kepala kamar valid hanya jika hadir di semua tanggal wajib
+            return count($totalHadir) === count($dates);
+        });
     }
 
 
     public function cetakAktif(Request $request)
     {
-        // Sama seperti fungsi ket()
-        if ($request->filled('semester_id')) {
-            $semester = Semester::find($request->semester_id);
-        } else {
-            $semester = Semester::where('dari_tgl', '<=', now())
-                ->where('sampai_tgl', '>=', now())
-                ->first();
+        // Cetak seluruh surat sekaligus (ratusan halaman) memang melebihi
+        // batas eksekusi PHP default 30 detik.
+        @set_time_limit(300);
 
-            if (!$semester) {
-                $semester = Semester::orderByRaw("
-                    LEAST(ABS(DATEDIFF(dari_tgl, ?)), ABS(DATEDIFF(sampai_tgl, ?)))
-                ", [now(), now()])
-                ->first();
-            }
-        }
+        $semester = $this->pilihSemester($request);
 
         if (!$semester) {
             return back()->with('error', 'Tidak ada semester.');
         }
 
-        // daftar tanggal wajib hadir
-        $dates = [];
-        $start = Carbon::parse($semester->dari_tgl);
-        $end   = Carbon::parse($semester->sampai_tgl);
+        $filter = $request->input('filter', 'all');
+        $dates = $filter === 'all' ? [] : $this->tanggalWajib($semester);
 
-        // daftar libur (pakai range mulai–sampai)
-        $hariliburs = [];
-        foreach (Harilibur::all() as $hl) {
-            $mulai = Carbon::parse($hl->mulai);
-            $sampai = Carbon::parse($hl->sampai);
+        // Template surat hanya memakai data diri dan asrama, jadi absensi dan
+        // pembinaan hanya dimuat ketika memang perlu memfilter yang aktif.
+        $kepalakamar = Santri::with('asrama.daerah')
+            ->when($dates, function ($query) use ($dates) {
+                $query->with([
+                    'absens' => function ($q) use ($dates) {
+                        $q->whereIn('tanggal', $dates);
+                    },
+                    'pembinaan' => function ($q) use ($dates) {
+                        $q->whereIn('tanggal', $dates);
+                    },
+                ]);
+            })
+            ->when($request->filled('daerah'), function ($query) use ($request) {
+                $query->whereHas('asrama.daerah', function ($q) use ($request) {
+                    $q->where('nama_daerah', $request->daerah);
+                });
+            })
+            ->get();
 
-            for ($d = $mulai->copy(); $d->lte($sampai); $d->addDay()) {
-                $hariliburs[] = $d->toDateString();
-            }
+        if ($dates) {
+            $kepalakamar = $this->filterHadirPenuh($kepalakamar, $dates);
         }
 
-        for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
-            $hari = $date->dayOfWeekIso; // 1=Senin ... 7=Minggu
-
-            if (
-                in_array($date->toDateString(), $hariliburs) ||
-                $hari == 2 || // Selasa
-                $hari == 5    // Jumat
-            ) {
-                continue;
-            }
-
-            $dates[] = $date->toDateString();
+        if ($kepalakamar->isEmpty()) {
+            return back()->with('error', 'Tidak ada data kepala kamar untuk dicetak pada filter tersebut.');
         }
-
-        // $kepalakamar = Kepalakamar::with([
-        //         'absens' => function ($q) use ($dates) {
-        //             $q->whereIn('tanggal', $dates);
-        //         },
-        //         'pembinaan' => function ($q) use ($dates) {
-        //             $q->whereIn('tanggal', $dates);
-        //         }
-        //     ])
-        //     ->get()
-        //     ->filter(function ($kk) use ($dates) {
-        //         $hadirAbsens = $kk->absens->pluck('tanggal')->toArray();
-        //         $hadirPembinaan = $kk->pembinaan->pluck('tanggal')->toArray();
-
-        //         $totalHadir = collect($hadirAbsens)
-        //             ->merge($hadirPembinaan)
-        //             ->unique()
-        //             ->values()
-        //             ->toArray();
-
-        //         return count($totalHadir) === count($dates);
-        //     });
-
-        $kepalakamar = Kepalakamar::with([
-            'absens' => function ($q) use ($dates) {
-                $q->whereIn('tanggal', $dates);
-            },
-            'pembinaan' => function ($q) use ($dates) {
-                $q->whereIn('tanggal', $dates);
-            }
-        ])
-        ->get();
-
 
         $pdf = Pdf::loadView(
             'absensi.ket.pdf',
             compact('kepalakamar', 'semester')
         )->setPaper('A5', 'portrait');
+
+        // Tidak ada gambar eksternal dan font tidak perlu di-subset: keduanya
+        // mengurangi waktu render PDF massal tanpa mengubah hasil.
+        $pdf->setOption('isRemoteEnabled', false);
+        $pdf->setOption('isFontSubsettingEnabled', false);
 
         return $pdf->stream("surat_keterangan_aktif_semester_{$semester->id}.pdf");
     }
@@ -917,7 +905,7 @@ class AbsenController extends Controller
         }
 
         // Ambil kepala kamar
-        $kepalakamar = Kepalakamar::with(['absens', 'pembinaan'])->findOrFail($id);
+        $kepalakamar = Santri::with(['absens', 'pembinaan'])->findOrFail($id);
 
         // Daftar tanggal wajib (tanpa selasa, jumat, libur)
         $dates = [];
@@ -1020,7 +1008,7 @@ class AbsenController extends Controller
         }
 
         // Ambil kepala kamar + absens
-        $kk = Kepalakamar::with(['absens' => function ($q) use ($dates) {
+        $kk = Santri::with(['absens' => function ($q) use ($dates) {
             $q->whereIn('tanggal', $dates);
         }])
         ->findOrFail($id);
